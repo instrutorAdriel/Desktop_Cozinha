@@ -302,7 +302,7 @@
                                         </TextField>
 
                                         <!-- Botão Buscar ao lado da caixa de pesquisa -->
-                                        <Button mnemonicParsing="false" onAction="#onFiltrarClick" prefHeight="35.0" prefWidth="85.0" styleClass="btn-action-primary" text="Buscar">
+                                        <Button mnemonicParsing="false" onAction="#onFiltrarClick" prefHeight="35.0" prefWidth="85.0" styleClass="btn-action-secondary" text="Pesquisar">
                                             <font><Font name="Arial Bold" size="13.0" /></font>
                                         </Button>
                                         <Button mnemonicParsing="false"
