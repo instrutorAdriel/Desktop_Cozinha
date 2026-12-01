@@ -60,6 +60,14 @@ public class MainApplication extends Application {
 
             Stage popupStage = new Stage();
 
+            popupStage.getIcons().add(
+                    new Image(
+                            MainApplication.class.getResource(
+                                    "/com/sigec/system/sigec/imagens/logo-white.png"
+                            ).toExternalForm()
+                    )
+            );
+
             Scene scene = new Scene(root);
 
             popupStage.setScene(scene);
