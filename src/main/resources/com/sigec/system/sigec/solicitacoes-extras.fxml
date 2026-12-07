@@ -224,7 +224,7 @@
                                                         <Label text="Curso" textFill="#64748b">
                                                             <font><Font name="Arial Bold" size="12.0" /></font>
                                                         </Label>
-                                                        <ChoiceBox fx:id="cbCurso" disable="true" maxWidth="1.7976931348623157E308" minWidth="220.0" prefWidth="300.0" styleClass="custom-choice-box" />
+                                                        <ChoiceBox fx:id="cbCurso" maxWidth="1.7976931348623157E308" minWidth="220.0" prefWidth="300.0" styleClass="custom-choice-box" />
                                                     </children>
                                                 </VBox>
                                                 <VBox prefWidth="200.0" spacing="5.0" HBox.hgrow="ALWAYS">
