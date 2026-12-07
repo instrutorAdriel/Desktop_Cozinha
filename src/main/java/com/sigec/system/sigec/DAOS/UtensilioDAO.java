@@ -86,6 +86,41 @@ public class UtensilioDAO {
     }
 
     /**
+     * Lista os laboratórios ativos vinculados à unidade selecionada.
+     */
+    public static List<String> listarLaboratoriosPorUnidade(String nomeUnidade) {
+        Set<String> opcoes = new LinkedHashSet<>();
+        opcoes.add("Todos");
+
+        if (nomeUnidade == null || nomeUnidade.isBlank()) {
+            return new ArrayList<>(opcoes);
+        }
+
+        String sql = "SELECT DISTINCT l.nome_laboratorio " +
+                "FROM laboratorio l " +
+                "INNER JOIN unidade un ON l.id_unidade = un.id_unidade " +
+                "WHERE l.situacao = 'A' AND TRIM(un.nome_unidade) = TRIM(?) " +
+                "ORDER BY l.nome_laboratorio ASC";
+
+        try (Connection conn = ConfigDataBase.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, nomeUnidade.trim());
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    String nome = rs.getString("nome_laboratorio");
+                    if (nome != null && !nome.isBlank()) {
+                        opcoes.add(nome.trim());
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Erro ao carregar laboratórios da unidade: " + e.getMessage());
+        }
+        return new ArrayList<>(opcoes);
+    }
+
+
+    /**
      * Busca no banco de dados apenas as situações/status atualmente presentes nos utensílios ativos.
      */
     public static List<String> listarOpcoesSituacao() {
