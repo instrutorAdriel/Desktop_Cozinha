@@ -1363,3 +1363,42 @@ ESTILOS DA PÁGINA INICIAL (HOME)
     -fx-font-family: "Arial Bold";
     -fx-font-size: 12px;
 }
+
+.btn-action-success {
+    -fx-background-color: #2e7d32;
+    -fx-background-radius: 8;
+    -fx-text-fill: white;
+    -fx-font-family: "Arial";
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+.btn-action-success:hover { -fx-background-color: #256628; }
+
+/* Tamanho idêntico para Aprovar/Recusar */
+.btn-decisao {
+    -fx-pref-width: 110px;  -fx-min-width: 110px;  -fx-max-width: 110px;
+    -fx-pref-height: 35px;  -fx-min-height: 35px;  -fx-max-height: 35px;
+    -fx-padding: 0;
+    -fx-alignment: center;
+    -fx-background-radius: 8;
+    -fx-text-fill: white;
+    -fx-font-family: "Arial";
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+/* Botão Pesquisar laranja */
+.btn-action-orange {
+    -fx-pref-height: 35px; -fx-min-height: 35px;
+    -fx-padding: 0 18 0 18;
+    -fx-background-color: #f57c00;
+    -fx-background-radius: 8;
+    -fx-text-fill: white;
+    -fx-font-family: "Arial";
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+.btn-action-orange:hover   { -fx-background-color: #e66f00; }
+.btn-action-orange:pressed { -fx-background-color: #cc6200; }

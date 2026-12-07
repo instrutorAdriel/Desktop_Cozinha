@@ -303,7 +303,7 @@
                                         <!-- Título da tela -->
                                         <Label text="LISTA DE COMPRAS" textFill="#002f6c">
                                             <font>
-                                                <Font name="Arial Bold" size="14.0" />
+                                                <Font name="Arial Bold" size="20.0" />
                                             </font>
                                         </Label>
 
