@@ -346,7 +346,17 @@
                                                         <VBox spacing="5.0">
                                                             <children>
                                                                 <Label styleClass="form-label" text="Nome Completo *" />
-                                                                <TextField fx:id="txtNome" prefHeight="36.0" promptText="Digite o nome completo do usuário" styleClass="form-field-input" />
+                                                                <!-- A mensagem de erro fica por cima do campo, alinhada à direita -->
+                                                                <StackPane>
+                                                                    <children>
+                                                                        <TextField fx:id="txtNome" prefHeight="36.0" promptText="Digite o nome completo do usuário" styleClass="form-field-input" />
+                                                                        <Label fx:id="erroNome" mouseTransparent="true" StackPane.alignment="CENTER_RIGHT" managed="false" visible="false" styleClass="mensagem-erro-campo" style="-fx-text-fill: #d93025; -fx-font-size: 11px; -fx-font-weight: bold;">
+                                                                            <StackPane.margin>
+                                                                                <Insets right="8.0" />
+                                                                            </StackPane.margin>
+                                                                        </Label>
+                                                                    </children>
+                                                                </StackPane>
                                                             </children>
                                                         </VBox>
 
@@ -354,7 +364,17 @@
                                                         <VBox spacing="5.0">
                                                             <children>
                                                                 <Label styleClass="form-label" text="E-mail Institucional *" />
-                                                                <TextField fx:id="txtEmail" prefHeight="36.0" promptText="exemplo@df.senac.br" styleClass="form-field-input" />
+                                                                <!-- A mensagem de erro fica por cima do campo, alinhada à direita -->
+                                                                <StackPane>
+                                                                    <children>
+                                                                        <TextField fx:id="txtEmail" prefHeight="36.0" promptText="exemplo@df.senac.br" styleClass="form-field-input" />
+                                                                        <Label fx:id="erroEmail" mouseTransparent="true" StackPane.alignment="CENTER_RIGHT" managed="false" visible="false" styleClass="mensagem-erro-campo" style="-fx-text-fill: #d93025; -fx-font-size: 11px; -fx-font-weight: bold;">
+                                                                            <StackPane.margin>
+                                                                                <Insets right="8.0" />
+                                                                            </StackPane.margin>
+                                                                        </Label>
+                                                                    </children>
+                                                                </StackPane>
                                                             </children>
                                                         </VBox>
 
