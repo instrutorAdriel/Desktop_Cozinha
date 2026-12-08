@@ -1402,3 +1402,22 @@ ESTILOS DA PÁGINA INICIAL (HOME)
 }
 .btn-action-orange:hover   { -fx-background-color: #e66f00; }
 .btn-action-orange:pressed { -fx-background-color: #cc6200; }
+
+/* Tabela dentro do card padrão */
+.tabela-card {
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+.tabela-card .column-header .label {
+    -fx-alignment: center;
+    -fx-font-weight: bold;
+}
+/* Quantidades alinhadas à direita */
+.tabela-card .table-cell.col-numero,
+.tabela-card .col-numero { -fx-alignment: CENTER-RIGHT; }
+
+#btnNavSolicitacoes .image-view {
+    -fx-image: url("../imagens/sino.png");
+}
