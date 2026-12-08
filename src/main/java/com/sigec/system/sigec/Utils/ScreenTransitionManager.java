@@ -53,7 +53,8 @@ public class ScreenTransitionManager {
             "lista-estoque.fxml", 3,
             "historico.fxml", 4,
             "cadastro.fxml", 5,
-            "cadastro-turma.fxml", 6);
+            "cadastro-turma.fxml", 6,
+            "excluir-conta.fxml", 7);
     // Parâmetros de animação para transições de tela cheia (Login <-> Home, etc.)
     private static final double FULL_MOTION_DISTANCE = 55.0;
     private static final double FULL_STAGGER_INTERVAL_MS = 45.0;

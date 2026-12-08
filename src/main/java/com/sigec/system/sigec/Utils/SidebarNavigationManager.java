@@ -78,15 +78,18 @@ public final class SidebarNavigationManager {
         // ==========================================
         // 1. LÓGICA DO MENU CADASTRO
         // ==========================================
+
         Node btnCadNode = lateralParent.lookup("#btnNavCadastro");
         Node subCadNode = lateralParent.lookup("#submenuCadastro");
         Node setaCadNode = lateralParent.lookup("#setaCadastro");
         Node btnSubUsuarioNode = lateralParent.lookup("#btnSubNavUsuario");
         Node btnSubTurmaNode = lateralParent.lookup("#btnSubNavTurma");
+        Node btnSubContasNode = lateralParent.lookup("#btnSubNavContas");
 
         boolean isCadastroUsuario = "cadastro.fxml".equalsIgnoreCase(fxml);
         boolean isCadastroTurma = "cadastro-turma.fxml".equalsIgnoreCase(fxml);
-        boolean isCadastroTela = isCadastroUsuario || isCadastroTurma;
+        boolean isGerenciarContas = "excluir-conta.fxml".equalsIgnoreCase(fxml);
+        boolean isCadastroTela = isCadastroUsuario || isCadastroTurma || isGerenciarContas; // substitui a linha atual
 
         if (subCadNode != null) {
             subCadNode.setVisible(isCadastroTela);
@@ -120,10 +123,18 @@ public final class SidebarNavigationManager {
 
             btnSubTurma.setOnAction(e -> navegarComVerificacao("cadastro-turma.fxml"));
         }
+        if (btnSubContasNode instanceof Button btnSubContas) {
+            if (isGerenciarContas) {
+                if (!btnSubContas.getStyleClass().contains("btn-sub-ativo")) btnSubContas.getStyleClass().add("btn-sub-ativo");
+            } else {
+                btnSubContas.getStyleClass().remove("btn-sub-ativo");
+            }
+            btnSubContas.setOnAction(e -> navegarComVerificacao("excluir-conta.fxml"));
+        }
 
-        boolean isAlreadyInCadastro = ScreenTransitionManager.getCurrentFxml() != null &&
-                (ScreenTransitionManager.getCurrentFxml().equalsIgnoreCase("cadastro.fxml") ||
-                        ScreenTransitionManager.getCurrentFxml().equalsIgnoreCase("cadastro-turma.fxml"));
+        String atual = ScreenTransitionManager.getCurrentFxml();
+        boolean isAlreadyInCadastro = atual != null
+                && java.util.List.of("cadastro.fxml", "cadastro-turma.fxml", "excluir-conta.fxml").contains(atual.toLowerCase());
 
         if (btnCadNode instanceof Button btnCad && subCadNode instanceof Pane subPane) {
             if (isCadastroTela) {

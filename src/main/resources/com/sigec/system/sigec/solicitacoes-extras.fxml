@@ -201,6 +201,9 @@
                                 <Button alignment="BASELINE_LEFT" graphicTextGap="8.0" mnemonicParsing="false" styleClass="btn-sub-opcao" text="Cadastro Turma">
                                     <graphic><Label text="•" textFill="#94a3b8"><font><Font name="Arial Bold" size="14.0" /></font></Label></graphic>
                                 </Button>
+                                <Button id="btnSubNavContas" alignment="BASELINE_LEFT" graphicTextGap="8.0" mnemonicParsing="false" styleClass="btn-sub-opcao" text="Gerenciar Contas">
+                                    <graphic><Label text="•" textFill="#94a3b8"><font><Font name="Arial Bold" size="14.0" /></font></Label></graphic>
+                                </Button>
                             </children>
                         </VBox>
                     </children>
