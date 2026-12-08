@@ -7,19 +7,16 @@ import com.sigec.system.sigec.Utils.*;
 
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
+import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.AnchorPane;
-import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.PopupWindow;
 import javafx.stage.Window;
@@ -105,12 +102,21 @@ public class CadastroController implements Initializable {
     private VBox loadingOverlay;
 
     // --- MENSAGENS DE ERRO DENTRO DOS CAMPOS ---
-    // Os estilos ficam no arquivo CSS (classes "campo-erro" e "mensagem-erro-campo")
     private static final String CLASSE_CAMPO_ERRO = "campo-erro";
-    private static final String CLASSE_MENSAGEM_ERRO = "mensagem-erro-campo";
 
+    // Labels declarados no cadastro.fxml, sobrepostos à direita dentro de cada campo
+    @FXML
     private Label erroNome;
+    @FXML
     private Label erroEmail;
+
+    // Mantêm o aviso de caractere bloqueado na tela por alguns segundos
+    private final PauseTransition avisoNome = new PauseTransition(Duration.seconds(3));
+    private final PauseTransition avisoEmail = new PauseTransition(Duration.seconds(3));
+
+    // Caracteres permitidos no nome: letras (com acento), espaço, apóstrofo e hífen
+    private static final Pattern NOME_CARACTERES_VALIDOS =
+            Pattern.compile("[\\p{L} '\\-]*");
 
     // Caracteres permitidos em um e-mail institucional (letras, números, ponto, hífen, underline e @)
     private static final Pattern EMAIL_CARACTERES_VALIDOS =
@@ -157,103 +163,54 @@ public class CadastroController implements Initializable {
     // MENSAGENS DE ERRO DENTRO DA CAIXA DE TEXTO
     // =====================================================================
 
-    /**
-     * Coloca o campo dentro de um StackPane (no mesmo lugar do layout) e adiciona
-     * um Label por cima do campo, alinhado à direita. Assim a mensagem aparece
-     * DENTRO da caixinha sem precisar alterar o FXML.
-     * A aparência do label e da borda de erro vem do CSS.
-     */
-    private Label instalarMensagemNoCampo(TextField campo) {
-        if (campo == null || !(campo.getParent() instanceof Pane pai)) {
-            return null;
-        }
-
-        Label erro = new Label();
-        erro.getStyleClass().add(CLASSE_MENSAGEM_ERRO);
-        erro.setVisible(false);
-        erro.setMouseTransparent(true); // o clique continua indo para o campo
-
-        StackPane wrapper = new StackPane();
-        // Copia as restrições de layout do pai (margens, anchors, grow, linha/coluna...)
-        wrapper.getProperties().putAll(campo.getProperties());
-        wrapper.setLayoutX(campo.getLayoutX());
-        wrapper.setLayoutY(campo.getLayoutY());
-        wrapper.setMinWidth(campo.getMinWidth());
-        wrapper.setPrefWidth(campo.getPrefWidth());
-        wrapper.setMaxWidth(campo.getMaxWidth());
-        wrapper.setMinHeight(campo.getMinHeight());
-        wrapper.setPrefHeight(campo.getPrefHeight());
-        wrapper.setMaxHeight(campo.getMaxHeight());
-
-        int indice = pai.getChildren().indexOf(campo);
-        pai.getChildren().set(indice, wrapper);
-
-        campo.setMaxWidth(Double.MAX_VALUE);
-        StackPane.setAlignment(erro, Pos.CENTER_RIGHT);
-        erro.setAlignment(Pos.CENTER_RIGHT);
-        StackPane.setMargin(erro, new Insets(0, 8, 0, 0));
-        erro.setMaxWidth(Region.USE_PREF_SIZE);
-
-        wrapper.getChildren().addAll(campo, erro);
-        return erro;
-    }
-
     private void mostrarErro(TextField campo, Label erro, String mensagem) {
-        if (campo == null) {
-            return;
-        }
         if (!campo.getStyleClass().contains(CLASSE_CAMPO_ERRO)) {
             campo.getStyleClass().add(CLASSE_CAMPO_ERRO);
         }
-
-        if (erro != null) {
-            erro.setText(mensagem);
-            erro.setVisible(true);
-        } else {
-            // Plano B: se não foi possível instalar o label, usa tooltip
-            campo.setTooltip(new Tooltip(mensagem));
-        }
+        erro.setText(mensagem);
+        erro.setVisible(true);
+        erro.setManaged(true);
     }
 
     private void ocultarErro(TextField campo, Label erro) {
-        if (campo == null) {
-            return;
-        }
         campo.getStyleClass().remove(CLASSE_CAMPO_ERRO);
+        erro.setText("");
+        erro.setVisible(false);
+        erro.setManaged(false);
+    }
 
-        if (erro != null) {
-            erro.setVisible(false);
-            erro.setText("");
-        } else {
-            campo.setTooltip(null);
-        }
+    /** Impede que caracteres fora do padrão entrem no campo e avisa o usuário. */
+    private void bloquearCaracteres(TextField campo, Label erro, PauseTransition aviso,
+                                    Pattern permitido, String mensagem) {
+        campo.setTextFormatter(new TextFormatter<String>(change -> {
+            if (change.isContentChange()
+                    && !permitido.matcher(change.getControlNewText()).matches()) {
+                mostrarErro(campo, erro, mensagem);
+                aviso.playFromStart();
+                return null;
+            }
+            return change;
+        }));
     }
 
     // ---------------- NOME ----------------
 
     private void configurarValidacaoVisualNome() {
-        if (txtNome == null) {
-            return;
-        }
-        erroNome = instalarMensagemNoCampo(txtNome);
+        bloquearCaracteres(txtNome, erroNome, avisoNome, NOME_CARACTERES_VALIDOS, "Use apenas letras");
 
-        // Enquanto digita: avisa na hora se tiver número ou símbolo
+        // Continuar digitando só apaga o aviso depois que o tempo dele acabar
         txtNome.textProperty().addListener((obs, antigo, novo) -> {
-            if (novo == null || novo.isEmpty()) {
-                ocultarErro(txtNome, erroNome);
-            } else if (!novo.matches("[\\p{L} '\\-]*")) {
-                mostrarErro(txtNome, erroNome, "Use apenas letras (sem números ou símbolos)");
-            } else {
+            if (avisoNome.getStatus() != Animation.Status.RUNNING) {
                 ocultarErro(txtNome, erroNome);
             }
         });
+        avisoNome.setOnFinished(e -> ocultarErro(txtNome, erroNome));
 
-        // Ao sair do campo: confere se tem nome e sobrenome; ao focar: limpa aviso para permitir digitação livre
+        // Ao sair do campo: confere se tem nome e sobrenome
         txtNome.focusedProperty().addListener((obs, tinhaFoco, temFoco) -> {
             if (!temFoco && !txtNome.getText().isBlank()) {
+                avisoNome.stop();
                 aplicarValidacaoNome();
-            } else if (temFoco && (txtNome.getText() == null || txtNome.getText().matches("[\\p{L} '\\-]*"))) {
-                ocultarErro(txtNome, erroNome);
             }
         });
     }
@@ -263,8 +220,8 @@ public class CadastroController implements Initializable {
         if (nome == null || nome.isBlank()) {
             return "Preencha o nome completo";
         }
-        if (!nome.matches("[\\p{L} '\\-]*")) {
-            return "Use Apenas letras (sem números ou símbolos)";
+        if (!NOME_CARACTERES_VALIDOS.matcher(nome).matches()) {
+            return "Use apenas letras";
         }
         if (!validarNomeCompleto(nome.trim())) {
             return "Informe nome e sobrenome";
@@ -285,31 +242,34 @@ public class CadastroController implements Initializable {
     // ---------------- E-MAIL ----------------
 
     private void configurarValidacaoVisualEmail() {
-        if (txtEmail == null) {
-            return;
-        }
-        erroEmail = instalarMensagemNoCampo(txtEmail);
+        bloquearCaracteres(txtEmail, erroEmail, avisoEmail, EMAIL_CARACTERES_VALIDOS,
+                "Caractere inválido no e-mail");
 
-        // Enquanto digita: avisa na hora se digitar caractere inválido (ex.: símbolos especiais, espaço, acento)
-        // (o formato completo com @ e domínio é conferido ao sair do campo)
         txtEmail.textProperty().addListener((obs, antigo, novo) -> {
-            if (novo == null || novo.isEmpty()) {
-                ocultarErro(txtEmail, erroEmail);
-            } else if (!EMAIL_CARACTERES_VALIDOS.matcher(novo).matches()) {
-                mostrarErro(txtEmail, erroEmail, "Caractere inválido no e-mail");
-            } else {
-                ocultarErro(txtEmail, erroEmail);
+            if (avisoEmail.getStatus() != Animation.Status.RUNNING) {
+                avisarDominio();
             }
         });
+        avisoEmail.setOnFinished(e -> avisarDominio());
 
-        // Ao sair do campo: valida o e-mail completo; ao focar: limpa aviso para permitir digitação livre
+        // Ao sair do campo: valida o e-mail completo
         txtEmail.focusedProperty().addListener((obs, tinhaFoco, temFoco) -> {
             if (!temFoco && !txtEmail.getText().isBlank()) {
+                avisoEmail.stop();
                 aplicarValidacaoEmail();
-            } else if (temFoco && (txtEmail.getText() == null || EMAIL_CARACTERES_VALIDOS.matcher(txtEmail.getText()).matches())) {
-                ocultarErro(txtEmail, erroEmail);
             }
         });
+    }
+
+    /** Enquanto digita: avisa assim que o texto depois do @ sai do domínio institucional. */
+    private void avisarDominio() {
+        String email = txtEmail.getText().toLowerCase();
+        int arroba = email.indexOf('@');
+        if (arroba >= 0 && !DOMINIO_INSTITUCIONAL.startsWith(email.substring(arroba))) {
+            mostrarErro(txtEmail, erroEmail, "Use o domínio " + DOMINIO_INSTITUCIONAL);
+        } else {
+            ocultarErro(txtEmail, erroEmail);
+        }
     }
 
     /** Retorna a mensagem de erro do e-mail, ou null se estiver válido. */
@@ -325,10 +285,10 @@ public class CadastroController implements Initializable {
             return "Falta o @ no e-mail";
         }
         if (!EMAIL_RFC_5322.matcher(e).matches()) {
-            return "Use o domínio @df.senac.br";
+            return "Formato de e-mail inválido";
         }
         if (!e.endsWith(DOMINIO_INSTITUCIONAL)) {
-            return "Use " + DOMINIO_INSTITUCIONAL;
+            return "Use o domínio " + DOMINIO_INSTITUCIONAL;
         }
         return null;
     }
@@ -737,6 +697,8 @@ public class CadastroController implements Initializable {
             acessoSelect.setValue("Instrutor");
 
         // Garante que as mensagens de erro somem ao limpar
+        avisoNome.stop();
+        avisoEmail.stop();
         ocultarErro(txtNome, erroNome);
         ocultarErro(txtEmail, erroEmail);
 
