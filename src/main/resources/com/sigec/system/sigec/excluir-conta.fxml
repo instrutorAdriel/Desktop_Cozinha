@@ -1,14 +1,228 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
+<?import javafx.geometry.*?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.effect.*?>
+<?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="CONTROLLER_NAME"
-            prefHeight="400.0" prefWidth="600.0">
+<BorderPane prefHeight="650.0" prefWidth="950.0" stylesheets="@CSS/StyleSheet.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.sigec.system.sigec.Controllers.ExcluirContaController">
+    <top>
+        <AnchorPane id="topBarPane" fx:id="topBarPane" prefHeight="50.0" style="-fx-background-color: #f6f8fb;" BorderPane.alignment="CENTER">
+            <HBox alignment="CENTER_LEFT" prefHeight="50.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="35.0" AnchorPane.topAnchor="0.0">
+                <ImageView fitHeight="42.0" fitWidth="130.0" pickOnBounds="true" preserveRatio="true">
+                    <image><Image url="@imagens/LogocoloridaSenac.png" /></image>
+                </ImageView>
+            </HBox>
+            <HBox alignment="CENTER_RIGHT" prefHeight="50.0" AnchorPane.bottomAnchor="0.0" AnchorPane.rightAnchor="40.0" AnchorPane.topAnchor="0.0">
+                <Label text="S.I.G.E.C" textFill="WHITE">
+                    <font><Font name="Arial Bold" size="24.0" /></font>
+                </Label>
+            </HBox>
+        </AnchorPane>
+    </top>
+    <left>
+        <VBox alignment="TOP_CENTER" prefHeight="550.0" prefWidth="200.0" styleClass="painel-lateral" BorderPane.alignment="CENTER">
+            <!-- Navegação/ações dos botões são vinculadas por SidebarNavigationManager -->
+            <Button id="btnNavHome" alignment="BASELINE_LEFT" graphicTextGap="12.0" mnemonicParsing="false" styleClass="btn-padrao" text="Página Inicial">
+                <font><Font name="Arial Bold" size="15.0" /></font>
+                <graphic>
+                    <ImageView fitHeight="22.0" fitWidth="22.0" pickOnBounds="true" preserveRatio="true">
+                        <image><Image url="@imagens/home.png" /></image>
+                        <effect><ColorAdjust brightness="1.0" /></effect>
+                    </ImageView>
+                </graphic>
+                <VBox.margin><Insets bottom="15.0" top="20.0" /></VBox.margin>
+            </Button>
 
-</AnchorPane>
+            <VBox alignment="TOP_CENTER" spacing="0.0">
+                <Button id="btnNavEstoque" alignment="CENTER_LEFT" mnemonicParsing="false" styleClass="btn-padrao">
+                    <graphic>
+                        <HBox alignment="CENTER_LEFT" prefWidth="160.0" spacing="10.0">
+                            <ImageView fitHeight="22.0" fitWidth="22.0" pickOnBounds="true" preserveRatio="true">
+                                <image><Image url="@imagens/estoque.png" /></image>
+                                <effect><ColorAdjust brightness="1.0" /></effect>
+                            </ImageView>
+                            <Label text="Estoque" textFill="WHITE"><font><Font name="Arial Bold" size="15.0" /></font></Label>
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label id="setaEstoque" text="▼" textFill="WHITE"><font><Font name="Arial Bold" size="11.0" /></font></Label>
+                        </HBox>
+                    </graphic>
+                </Button>
+                <VBox id="submenuEstoque" alignment="TOP_CENTER" managed="false" spacing="0.0" styleClass="submenu-lateral" visible="false">
+                    <Button id="btnSubNavInsumos" alignment="BASELINE_LEFT" graphicTextGap="8.0" mnemonicParsing="false" styleClass="btn-sub-opcao" text="Insumos">
+                        <graphic><Label text="•" textFill="#94a3b8"><font><Font name="Arial Bold" size="14.0" /></font></Label></graphic>
+                    </Button>
+                    <Button id="btnSubNavUtensilios" alignment="BASELINE_LEFT" graphicTextGap="8.0" mnemonicParsing="false" styleClass="btn-sub-opcao" text="Utensílios">
+                        <graphic><Label text="•" textFill="#94a3b8"><font><Font name="Arial Bold" size="14.0" /></font></Label></graphic>
+                    </Button>
+                </VBox>
+                <VBox.margin><Insets bottom="15.0" /></VBox.margin>
+            </VBox>
+
+            <Button id="btnNavRelatorio" alignment="BASELINE_LEFT" graphicTextGap="12.0" mnemonicParsing="false" styleClass="btn-padrao" text="Relatório">
+                <font><Font name="Arial Bold" size="15.0" /></font>
+                <graphic>
+                    <ImageView fitHeight="22.0" fitWidth="22.0" pickOnBounds="true" preserveRatio="true">
+                        <image><Image url="@imagens/relatorio.png" /></image>
+                        <effect><ColorAdjust brightness="1.0" /></effect>
+                    </ImageView>
+                </graphic>
+                <VBox.margin><Insets bottom="15.0" /></VBox.margin>
+            </Button>
+
+            <Button id="btnNavSolicitacoes" alignment="BASELINE_LEFT" graphicTextGap="12.0" mnemonicParsing="false" styleClass="btn-padrao" text="Solicitações">
+                <font><Font name="Arial Bold" size="15.0" /></font>
+                <graphic>
+                    <ImageView fitHeight="22.0" fitWidth="22.0" pickOnBounds="true" preserveRatio="true">
+                        <image><Image url="@imagens/relatorio.png" /></image>
+                        <effect><ColorAdjust brightness="1.0" /></effect>
+                    </ImageView>
+                </graphic>
+                <VBox.margin><Insets bottom="15.0" /></VBox.margin>
+            </Button>
+
+            <Button id="btnNavCalendario" alignment="BASELINE_LEFT" graphicTextGap="12.0" mnemonicParsing="false" styleClass="btn-padrao" text="Calendário">
+                <font><Font name="Arial Bold" size="15.0" /></font>
+                <graphic>
+                    <ImageView fitHeight="22.0" fitWidth="22.0" pickOnBounds="true" preserveRatio="true">
+                        <image><Image url="@imagens/calendario.png" /></image>
+                        <effect><ColorAdjust brightness="1.0" /></effect>
+                    </ImageView>
+                </graphic>
+                <VBox.margin><Insets bottom="15.0" /></VBox.margin>
+            </Button>
+
+            <VBox alignment="TOP_CENTER" spacing="0.0">
+                <Button id="btnNavCadastro" alignment="CENTER_LEFT" mnemonicParsing="false" styleClass="btn-padrao">
+                    <graphic>
+                        <HBox alignment="CENTER_LEFT" prefWidth="160.0" spacing="10.0">
+                            <ImageView fitHeight="22.0" fitWidth="22.0" pickOnBounds="true" preserveRatio="true">
+                                <image><Image url="@imagens/cadastroIMG.png" /></image>
+                                <effect><ColorAdjust brightness="1.0" /></effect>
+                            </ImageView>
+                            <Label text="Cadastros" textFill="WHITE"><font><Font name="Arial Bold" size="15.0" /></font></Label>
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label id="setaCadastro" text="▶" textFill="WHITE"><font><Font name="Arial Bold" size="11.0" /></font></Label>
+                        </HBox>
+                    </graphic>
+                </Button>
+                <VBox id="submenuCadastro" alignment="TOP_CENTER" spacing="0.0" styleClass="submenu-lateral">
+                    <Button id="btnSubNavUsuario" alignment="BASELINE_LEFT" graphicTextGap="8.0" mnemonicParsing="false" styleClass="btn-sub-opcao" text="Cadastro Usuário">
+                        <graphic><Label text="•" textFill="#94a3b8"><font><Font name="Arial Bold" size="14.0" /></font></Label></graphic>
+                    </Button>
+                    <Button id="btnSubNavTurma" alignment="BASELINE_LEFT" graphicTextGap="8.0" mnemonicParsing="false" styleClass="btn-sub-opcao" text="Cadastro Turma">
+                        <graphic><Label text="•" textFill="#94a3b8"><font><Font name="Arial Bold" size="14.0" /></font></Label></graphic>
+                    </Button>
+                    <Button id="btnSubNavContas" alignment="BASELINE_LEFT" graphicTextGap="8.0" mnemonicParsing="false" styleClass="btn-sub-opcao" text="Gerenciar Contas">
+                        <graphic><Label text="•" textFill="#ff9800"><font><Font name="Arial Bold" size="14.0" /></font></Label></graphic>
+                    </Button>
+                </VBox>
+                <VBox.margin><Insets bottom="15.0" /></VBox.margin>
+            </VBox>
+
+            <Region VBox.vgrow="ALWAYS" />
+            <HBox alignment="CENTER">
+                <Button id="botaoSair" alignment="CENTER" contentDisplay="CENTER" mnemonicParsing="false" prefWidth="103.0" styleClass="btn-sair" text="Sair" textAlignment="CENTER">
+                    <font><Font name="Arial Bold" size="13.0" /></font>
+                </Button>
+                <VBox.margin><Insets bottom="20.0" /></VBox.margin>
+            </HBox>
+        </VBox>
+    </left>
+    <center>
+        <StackPane prefHeight="550.0" prefWidth="750.0" BorderPane.alignment="CENTER">
+            <ImageView fitHeight="420.0" fitWidth="420.0" opacity="0.12" pickOnBounds="true" preserveRatio="true">
+                <image><Image url="@imagens/LogocoloridaSenac.png" /></image>
+            </ImageView>
+            <VBox alignment="TOP_CENTER" prefHeight="550.0" prefWidth="750.0" style="-fx-border-color: #054584; -fx-border-width: 0 0 0 1;">
+                <HBox alignment="CENTER" prefHeight="40.0" minHeight="40.0" maxHeight="40.0" styleClass="status-orange-banner">
+                    <Label fx:id="dataLabel" textFill="WHITE">
+                        <font><Font name="Arial Bold" size="16.0" /></font>
+                        <HBox.margin><Insets left="20.0" /></HBox.margin>
+                    </Label>
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Label fx:id="usuarioLabel" text="Administrador" textFill="WHITE"><font><Font name="Arial Bold" size="16.0" /></font></Label>
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Label fx:id="horaLabel" textFill="WHITE">
+                        <font><Font name="Arial Bold" size="16.0" /></font>
+                        <HBox.margin><Insets right="20.0" /></HBox.margin>
+                    </Label>
+                </HBox>
+
+                <VBox id="conteudoPagina" fx:id="conteudoPagina" styleClass="conteudo-pagina" VBox.vgrow="ALWAYS">
+                    <HBox alignment="CENTER_LEFT" prefHeight="45.0" spacing="10.0">
+                        <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
+                            <image><Image url="@imagens/cadastroIMG.png" /></image>
+                            <effect><ColorAdjust brightness="-0.2" hue="0.1" /></effect>
+                        </ImageView>
+                        <Label text="Gerenciar Contas" textFill="#054685"><font><Font name="Arial Bold" size="18.0" /></font></Label>
+                        <Label text="•  Inativação e reativação de contas de usuários" textFill="#64748b"><font><Font name="Arial" size="13.0" /></font></Label>
+                        <VBox.margin><Insets bottom="10.0" left="25.0" right="25.0" top="15.0" /></VBox.margin>
+                    </HBox>
+
+                    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" style="-fx-background-color: transparent; -fx-background: transparent; -fx-border-color: transparent;" VBox.vgrow="ALWAYS">
+                        <HBox alignment="TOP_CENTER" spacing="20.0">
+                            <!-- BLOCO 1: INATIVAR CONTAS -->
+                            <VBox maxWidth="450.0" prefWidth="420.0" spacing="14.0" styleClass="card-turma-section" HBox.hgrow="ALWAYS">
+                                <VBox spacing="3.0">
+                                    <Label styleClass="section-title" text="1. Inativar Contas" />
+                                    <Label styleClass="section-subtitle" text="Selecione as contas ativas que deseja inativar" />
+                                    <VBox.margin><Insets bottom="6.0" /></VBox.margin>
+                                </VBox>
+                                <TextField fx:id="txtPesquisarAtivas" prefHeight="36.0" promptText="🔍 Filtrar conta ativa por nome ou e-mail..." styleClass="form-field-input" />
+                                <ListView fx:id="listaAtivas" prefHeight="220.0" styleClass="lista-instrutores-view" VBox.vgrow="ALWAYS" />
+                                <VBox spacing="8.0" style="-fx-background-color: #f8fafc; -fx-border-color: #e2e8f0; -fx-border-radius: 8px; -fx-background-radius: 8px; -fx-padding: 10px 14px;">
+                                    <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                        <Label text="Seleção:" textFill="#475569"><font><Font name="Arial Bold" size="12.0" /></font></Label>
+                                        <Label fx:id="lblResumoAtivas" text="Nenhuma selecionada" textFill="#054685"><font><Font name="Arial Bold" size="12.0" /></font></Label>
+                                    </HBox>
+                                    <HBox alignment="CENTER_RIGHT">
+                                        <Button mnemonicParsing="false" onAction="#onDesmarcarAtivas" style="-fx-background-color: transparent; -fx-cursor: hand;" text="Desmarcar seleção" textFill="#94a3b8"><font><Font name="Arial" size="11.0" /></font></Button>
+                                    </HBox>
+                                </VBox>
+                                <Button fx:id="btnInativar" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onInativar" prefHeight="36.0" styleClass="btn-action-danger" text="Inativar Selecionadas">
+                                    <font><Font name="Arial Bold" size="13.0" /></font>
+                                </Button>
+                            </VBox>
+
+                            <!-- BLOCO 2: ATIVAR CONTAS -->
+                            <VBox maxWidth="450.0" prefWidth="420.0" spacing="14.0" styleClass="card-turma-section" HBox.hgrow="ALWAYS">
+                                <VBox spacing="3.0">
+                                    <Label styleClass="section-title" text="2. Ativar Contas" />
+                                    <Label styleClass="section-subtitle" text="Selecione as contas inativas que deseja reativar" />
+                                    <VBox.margin><Insets bottom="6.0" /></VBox.margin>
+                                </VBox>
+                                <TextField fx:id="txtPesquisarInativas" prefHeight="36.0" promptText="🔍 Filtrar conta inativa por nome ou e-mail..." styleClass="form-field-input" />
+                                <ListView fx:id="listaInativas" prefHeight="220.0" styleClass="lista-instrutores-view" VBox.vgrow="ALWAYS" />
+                                <VBox spacing="8.0" style="-fx-background-color: #f8fafc; -fx-border-color: #e2e8f0; -fx-border-radius: 8px; -fx-background-radius: 8px; -fx-padding: 10px 14px;">
+                                    <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                        <Label text="Seleção:" textFill="#475569"><font><Font name="Arial Bold" size="12.0" /></font></Label>
+                                        <Label fx:id="lblResumoInativas" text="Nenhuma selecionada" textFill="#054685"><font><Font name="Arial Bold" size="12.0" /></font></Label>
+                                    </HBox>
+                                    <HBox alignment="CENTER_RIGHT">
+                                        <Button mnemonicParsing="false" onAction="#onDesmarcarInativas" style="-fx-background-color: transparent; -fx-cursor: hand;" text="Desmarcar seleção" textFill="#94a3b8"><font><Font name="Arial" size="11.0" /></font></Button>
+                                    </HBox>
+                                </VBox>
+                                <Button fx:id="btnAtivar" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onAtivar" prefHeight="36.0" styleClass="btn-action-primary" text="Ativar Selecionadas">
+                                    <font><Font name="Arial Bold" size="13.0" /></font>
+                                </Button>
+                            </VBox>
+                            <padding><Insets bottom="25.0" left="25.0" right="25.0" top="5.0" /></padding>
+                        </HBox>
+                    </ScrollPane>
+                </VBox>
+            </VBox>
+
+            <!-- OVERLAY DE LOADING -->
+            <VBox fx:id="loadingOverlay" alignment="CENTER" managed="false" visible="false" style="-fx-background-color: rgba(11, 38, 71, 0.55);">
+                <VBox alignment="CENTER" maxHeight="190.0" maxWidth="320.0" spacing="16.0" style="-fx-background-color: #ffffff; -fx-background-radius: 12px; -fx-border-color: #cbd5e1; -fx-border-width: 1.5px; -fx-border-radius: 12px; -fx-padding: 28px 32px; -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.25), 18, 0.3, 0, 4);">
+                    <ProgressIndicator prefHeight="48.0" prefWidth="48.0" />
+                    <Label fx:id="lblLoading" text="Processando..." textAlignment="CENTER" textFill="#054685" wrapText="true"><font><Font name="Arial Bold" size="14.0" /></font></Label>
+                </VBox>
+            </VBox>
+        </StackPane>
+    </center>
+</BorderPane>
