@@ -22,9 +22,12 @@ import javafx.util.Duration;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class SolicitacoesController {
@@ -32,6 +35,9 @@ public class SolicitacoesController {
     // Opções "coringa" dos filtros (id 0 = sem filtro)
     private static final Opcao TODAS_UNIDADES = new Opcao(0, "Todas");
     private static final Opcao TODOS_CURSOS = new Opcao(0, "Todos");
+
+    private static final int LIMITE_LINHAS = 30;
+    private static final DateTimeFormatter FORMATO_DATA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final RelatorioInsumosDAO relatorioDAO = new RelatorioInsumosDAO();
 
@@ -58,7 +64,12 @@ public class SolicitacoesController {
     @FXML private ChoiceBox<Opcao> cbUnidade;
     @FXML private ChoiceBox<Opcao> cbCurso;
 
+    @FXML private DatePicker dataInicio;
+    @FXML private DatePicker dataFim;
+
     private final ObservableList<SolicitacaoMock> listaSolicitacoes = FXCollections.observableArrayList();
+    // Lista que a tabela realmente exibe (no máximo 30 linhas)
+    private final ObservableList<SolicitacaoMock> listaExibida = FXCollections.observableArrayList();
     private FilteredList<SolicitacaoMock> filteredData;
 
     @FXML
@@ -75,6 +86,8 @@ public class SolicitacoesController {
         cbUnidade.getSelectionModel().selectedItemProperty().addListener((o, a, n) -> onUnidadeSelecionada(n));
         cbCurso.getSelectionModel().selectedItemProperty().addListener((o, a, n) -> aplicarFiltros());
         cbStatusFiltro.getSelectionModel().selectedItemProperty().addListener((o, a, n) -> aplicarFiltros());
+        dataInicio.valueProperty().addListener((o, a, n) -> aplicarFiltros());
+        dataFim.valueProperty().addListener((o, a, n) -> aplicarFiltros());
 
         carregarDadosDoBanco();
         carregarUnidades();
@@ -91,11 +104,16 @@ public class SolicitacoesController {
         colQtd.setCellValueFactory(new PropertyValueFactory<>("quantidade"));
         colJustificativa.setCellValueFactory(new PropertyValueFactory<>("justificativa"));
         colStatus.setCellValueFactory(new PropertyValueFactory<>("status"));
+
+        // O comparador da coluna recebe o VALOR da célula (String), não a linha
+        colData.setComparator(Comparator.comparing(
+                SolicitacoesController::parseDataHora,
+                Comparator.nullsLast(Comparator.<LocalDateTime>naturalOrder())));
     }
 
     private void configurarFiltroEBusca() {
         filteredData = new FilteredList<>(listaSolicitacoes, p -> true);
-        SortedList<SolicitacaoMock> sortedData = new SortedList<>(filteredData);
+        SortedList<SolicitacaoMock> sortedData = new SortedList<>(listaExibida);
         sortedData.comparatorProperty().bind(tabelaSolicitacoes.comparatorProperty());
         tabelaSolicitacoes.setItems(sortedData);
     }
@@ -148,10 +166,31 @@ public class SolicitacoesController {
         int idUnidade = cbUnidade.getValue() != null ? cbUnidade.getValue().id() : 0;
         int idCurso = cbCurso.getValue() != null ? cbCurso.getValue().id() : 0;
 
+        LocalDate inicio = dataInicio != null ? dataInicio.getValue() : null;
+        LocalDate fim = dataFim != null ? dataFim.getValue() : null;
+
+        if (inicio != null && fim != null && inicio.isAfter(fim)) {
+            exibirAlerta(Alert.AlertType.WARNING, "Período Inválido",
+                    "A data inicial não pode ser posterior à data final.");
+            dataFim.setValue(null);
+            return;
+        }
+
+        // Limites inclusivos: início às 00:00 e fim até 23:59:59 do dia
+        LocalDateTime limiteInicio = inicio != null ? inicio.atStartOfDay() : null;
+        LocalDateTime limiteFim = fim != null ? fim.plusDays(1).atStartOfDay() : null;
+
         filteredData.setPredicate(s -> {
             if (idUnidade > 0 && s.getIdUnidade() != idUnidade) return false;
             if (idCurso > 0 && s.getIdCurso() != idCurso) return false;
             if (status != null && !status.equals("Todos") && !s.getStatus().equalsIgnoreCase(status)) return false;
+
+            if (limiteInicio != null || limiteFim != null) {
+                LocalDateTime dataHora = parseDataHora(s.getData());
+                if (dataHora == null) return false;
+                if (limiteInicio != null && dataHora.isBefore(limiteInicio)) return false;
+                if (limiteFim != null && !dataHora.isBefore(limiteFim)) return false;
+            }
 
             if (!textoBusca.isEmpty()) {
                 return (s.getInsumo() != null && s.getInsumo().toLowerCase().contains(textoBusca))
@@ -159,6 +198,18 @@ public class SolicitacoesController {
             }
             return true;
         });
+
+        // O DAO já devolve em ordem decrescente: ficam as 30 mais recentes
+        listaExibida.setAll(filteredData.subList(0, Math.min(LIMITE_LINHAS, filteredData.size())));
+    }
+
+    private static LocalDateTime parseDataHora(String texto) {
+        if (texto == null || texto.isBlank()) return null;
+        try {
+            return LocalDateTime.parse(texto, FORMATO_DATA_HORA);
+        } catch (DateTimeParseException e) {
+            return null;
+        }
     }
 
     private void carregarDadosDoBanco() {
@@ -188,6 +239,8 @@ public class SolicitacoesController {
 
     @FXML
     void onAtualizarClick(ActionEvent event) {
+        dataInicio.setValue(null);
+        dataFim.setValue(null);
         carregarDadosDoBanco();
     }
 

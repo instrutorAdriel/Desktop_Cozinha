@@ -200,7 +200,7 @@
                             <padding><Insets bottom="25.0" left="25.0" right="25.0" top="20.0" /></padding>
                             <children>
 
-                                <!-- Barra de Filtros (padrão das outras telas) -->
+                                <!-- Barra de Filtros -->
                                 <VBox spacing="15.0" styleClass="calendar-toolbar">
                                     <padding><Insets bottom="15.0" left="20.0" right="20.0" top="15.0" /></padding>
                                     <children>
@@ -227,32 +227,50 @@
                                                         <ChoiceBox fx:id="cbCurso" maxWidth="1.7976931348623157E308" minWidth="220.0" prefWidth="300.0" styleClass="custom-choice-box" />
                                                     </children>
                                                 </VBox>
-                                                <VBox prefWidth="200.0" spacing="5.0" HBox.hgrow="ALWAYS">
+                                                <VBox prefWidth="300.0" spacing="5.0" HBox.hgrow="ALWAYS">
                                                     <children>
                                                         <Label text="Status" textFill="#64748b">
                                                             <font><Font name="Arial Bold" size="12.0" /></font>
                                                         </Label>
-                                                        <ChoiceBox fx:id="cbStatusFiltro" maxWidth="1.7976931348623157E308" minWidth="150.0" prefWidth="200.0" styleClass="custom-choice-box" />
+                                                        <ChoiceBox fx:id="cbStatusFiltro" maxWidth="1.7976931348623157E308" minWidth="150.0" prefWidth="300.0" styleClass="custom-choice-box" />
                                                     </children>
                                                 </VBox>
                                             </children>
                                         </HBox>
 
-                                        <!-- Linha 2: Pesquisa + ações -->
+                                        <!-- Linha 2: Período + Pesquisa + ações -->
                                         <HBox alignment="BOTTOM_LEFT" spacing="15.0">
                                             <children>
                                                 <VBox spacing="5.0">
                                                     <children>
+                                                        <Label text="Data Inicial" textFill="#64748b">
+                                                            <font><Font name="Arial Bold" size="12.0" /></font>
+                                                        </Label>
+                                                        <DatePicker fx:id="dataInicio" editable="false" prefWidth="160.0" promptText="De" styleClass="custom-date-picker" />
+                                                    </children>
+                                                </VBox>
+
+                                                <VBox spacing="5.0">
+                                                    <children>
+                                                        <Label text="Data Final" textFill="#64748b">
+                                                            <font><Font name="Arial Bold" size="12.0" /></font>
+                                                        </Label>
+                                                        <DatePicker fx:id="dataFim" editable="false" prefWidth="160.0" promptText="Até" styleClass="custom-date-picker" />
+                                                    </children>
+                                                </VBox>
+
+                                                <VBox spacing="5.0" HBox.hgrow="SOMETIMES">
+                                                    <children>
                                                         <Label text="Pesquisar" textFill="#64748b">
                                                             <font><Font name="Arial Bold" size="12.0" /></font>
                                                         </Label>
-                                                        <TextField fx:id="txtPesquisa" prefHeight="35.0" prefWidth="300.0" promptText="🔍 Buscar insumo ou professor..." styleClass="search-field" />
+                                                        <TextField fx:id="txtPesquisa" maxWidth="1.7976931348623157E308" minWidth="180.0" prefHeight="35.0" prefWidth="260.0" promptText="🔍 Buscar insumo ou professor..." styleClass="search-field" />
                                                     </children>
                                                 </VBox>
 
                                                 <Button mnemonicParsing="false" onAction="#onFiltrarClick" styleClass="btn-action-orange" text="Pesquisar" />
 
-                                                <Button mnemonicParsing="false" onAction="#onAtualizarClick" styleClass="btn-action-secondary" text=" Atualizar">
+                                                <Button mnemonicParsing="false" onAction="#onAtualizarClick" styleClass="btn-action-secondary" text="Atualizar">
                                                     <padding><Insets bottom="8.0" left="15.0" right="15.0" top="8.0" /></padding>
                                                 </Button>
 
@@ -271,13 +289,12 @@
                                                         <String fx:value="btn-decisao" />
                                                     </styleClass>
                                                 </Button>
-
                                             </children>
                                         </HBox>
                                     </children>
                                 </VBox>
 
-                                <!-- Card da Tabela (padrão das outras telas) -->
+                                <!-- Card da Tabela -->
                                 <VBox styleClass="card-alertas" VBox.vgrow="ALWAYS">
                                     <children>
                                         <HBox alignment="CENTER_LEFT" prefHeight="40.0" styleClass="card-alertas-header">
