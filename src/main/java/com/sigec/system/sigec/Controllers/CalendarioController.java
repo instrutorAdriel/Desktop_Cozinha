@@ -53,10 +53,7 @@ public class CalendarioController {
     /** Nome do usuário logado . */
     private String nomeUsuario = "Usuário";
 
-    /**
-     * Número da geração atual do relatório. Cada clique em "Gerar" ou mudança de filtro
-     * incrementa; uma consulta que termina com número antigo é descartada.
-     */
+
     private long geracaoAtual = 0;
 
     /** Texto original do botão Gerar (restaurado ao fim do carregamento). */

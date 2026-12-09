@@ -102,9 +102,9 @@ public class UtensiliosController implements Initializable {
         }
 
         if (cbUnidade != null) {
-            cbUnidade.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+            cbUnidade.getSelectionModel().selectedItemProperty().addListener((obs, oldValue, newValue) -> {
                 if (!ignorarEventosFiltro && newValue != null) {
-                    onFiltrarClick(new ActionEvent());
+                    carregarLaboratoriosDaUnidade(newValue, null);
                 }
             });
         }
@@ -130,7 +130,11 @@ public class UtensiliosController implements Initializable {
                 } finally {
                     ignorarEventosFiltro = false;
                 }
-                onFiltrarClick(new ActionEvent());
+                if (cbUnidade.getValue() != null) {
+                    carregarLaboratoriosDaUnidade(cbUnidade.getValue(), null);
+                } else {
+                    onFiltrarClick(new ActionEvent());
+                }
             }));
         } else {
             carregarDadosBanco();
@@ -138,23 +142,8 @@ public class UtensiliosController implements Initializable {
     }
 
     private void carregarOpcoesFiltros() {
-        if (cbLaboratorio != null) {
-            final String labSelecionado = cbLaboratorio.getValue();
-            CompletableFuture.supplyAsync(UtensilioDAO::listarOpcoesLaboratorio, DB_EXECUTOR)
-                    .thenAccept(labs -> Platform.runLater(() -> {
-                        ignorarEventosFiltro = true;
-                        try {
-                            cbLaboratorio.setItems(FXCollections.observableArrayList(labs));
-                            if (labSelecionado != null && labs.contains(labSelecionado)) {
-                                cbLaboratorio.setValue(labSelecionado);
-                            } else {
-                                cbLaboratorio.setValue("Todos");
-                            }
-                        } finally {
-                            ignorarEventosFiltro = false;
-                        }
-                    }));
-        }
+
+        if (cbLaboratorio != null) cbLaboratorio.setDisable(true);
 
         if (cbStatus != null) {
             final String statusSelecionado = cbStatus.getValue();
@@ -173,7 +162,39 @@ public class UtensiliosController implements Initializable {
                         }
                     }));
         }
+        if (cbUnidade != null && cbUnidade.getValue() != null && cbLaboratorio != null) {
+            carregarLaboratoriosDaUnidade(cbUnidade.getValue(), cbLaboratorio.getValue());
+        }
+
     }
+
+
+    private void carregarLaboratoriosDaUnidade(String unidade, String labParaManter) {
+        if (cbLaboratorio == null) {
+            onFiltrarClick(new ActionEvent());
+            return;
+        }
+
+        cbLaboratorio.setDisable(true);
+
+        CompletableFuture.supplyAsync(() -> UtensilioDAO.listarLaboratoriosPorUnidade(unidade), DB_EXECUTOR)
+                .thenAccept(labs -> Platform.runLater(() -> {
+                    ignorarEventosFiltro = true;
+                    try {
+                        cbLaboratorio.setItems(FXCollections.observableArrayList(labs));
+                        if (labParaManter != null && labs.contains(labParaManter)) {
+                            cbLaboratorio.setValue(labParaManter);
+                        } else {
+                            cbLaboratorio.setValue("Todos");
+                        }
+                        cbLaboratorio.setDisable(false);
+                    } finally {
+                        ignorarEventosFiltro = false;
+                    }
+                    onFiltrarClick(new ActionEvent());
+                }));
+    }
+
 
     private void configurarColunas() {
         colItem.setCellValueFactory(new PropertyValueFactory<>("nome"));

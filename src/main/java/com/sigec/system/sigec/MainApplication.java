@@ -77,6 +77,15 @@ public class MainApplication extends Application {
             aplicarTravaGlobalEmTabelas(root);
 
             Stage popupStage = new Stage();
+
+            popupStage.getIcons().add(
+                    new Image(
+                            MainApplication.class.getResource(
+                                    "/com/sigec/system/sigec/imagens/Ícone SIGEC.png"
+                            ).toExternalForm()
+                    )
+            );
+
             Scene scene = new Scene(root);
 
             popupStage.setScene(scene);
