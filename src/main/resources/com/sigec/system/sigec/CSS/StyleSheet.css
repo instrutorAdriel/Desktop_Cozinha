@@ -974,6 +974,7 @@
 }
 
 .lista-instrutores-view .list-cell {
+    -fx-background: #ffffff;
     -fx-background-color: #ffffff;
     -fx-border-color: #f1f5f9;
     -fx-border-width: 0 0 1px 0;
@@ -981,16 +982,29 @@
     -fx-alignment: CENTER_LEFT;
     -fx-cursor: hand;
 }
-
 .lista-instrutores-view .list-cell:hover {
+    -fx-background: #f8fafc;
     -fx-background-color: #f8fafc;
 }
-
-.lista-instrutores-view .list-cell:filled:selected {
+.lista-instrutores-view .list-cell:filled:selected,
+.lista-instrutores-view .list-cell:filled:selected:focused,
+.lista-instrutores-view .list-cell:filled:selected:hover {
+    -fx-background: #f0f7ff;
     -fx-background-color: #f0f7ff;
     -fx-border-color: #ff9800;
     -fx-border-width: 0 0 1px 4px;
 }
+/* Texto sempre escuro, em qualquer estado */
+.lista-instrutores-view .list-cell,
+.lista-instrutores-view .list-cell:hover,
+.lista-instrutores-view .list-cell:focused,
+.lista-instrutores-view .list-cell:pressed,
+.lista-instrutores-view .list-cell:filled:selected,
+.lista-instrutores-view .list-cell:filled:selected:focused,
+.lista-instrutores-view .list-cell:filled:selected:hover {
+    -fx-text-fill: #111827;
+}
+.lista-instrutores-view .list-cell .text { -fx-fill: #111827; }
 
 
 /* ==========================================================================

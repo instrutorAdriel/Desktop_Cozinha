@@ -176,8 +176,8 @@
                                 <ListView fx:id="listaAtivas" prefHeight="220.0" styleClass="lista-instrutores-view" VBox.vgrow="ALWAYS" />
                                 <VBox spacing="8.0" style="-fx-background-color: #f8fafc; -fx-border-color: #e2e8f0; -fx-border-radius: 8px; -fx-background-radius: 8px; -fx-padding: 10px 14px;">
                                     <HBox alignment="CENTER_LEFT" spacing="8.0">
-                                        <Label text="Seleção:" textFill="#475569"><font><Font name="Arial Bold" size="12.0" /></font></Label>
-                                        <Label fx:id="lblResumoAtivas" text="Nenhuma selecionada" textFill="#054685"><font><Font name="Arial Bold" size="12.0" /></font></Label>
+                                        <Label style="-fx-text-fill: #111827;" text="Seleção:"><font><Font name="Arial Bold" size="12.0" /></font></Label>
+                                        <Label fx:id="lblResumoAtivas" style="-fx-text-fill: #111827;" text="Nenhuma selecionada"><font><Font name="Arial Bold" size="12.0" /></font></Label>
                                     </HBox>
                                     <HBox alignment="CENTER_RIGHT">
                                         <Button mnemonicParsing="false" onAction="#onDesmarcarAtivas" style="-fx-background-color: transparent; -fx-cursor: hand;" text="Desmarcar seleção" textFill="#94a3b8"><font><Font name="Arial" size="11.0" /></font></Button>
@@ -199,8 +199,8 @@
                                 <ListView fx:id="listaInativas" prefHeight="220.0" styleClass="lista-instrutores-view" VBox.vgrow="ALWAYS" />
                                 <VBox spacing="8.0" style="-fx-background-color: #f8fafc; -fx-border-color: #e2e8f0; -fx-border-radius: 8px; -fx-background-radius: 8px; -fx-padding: 10px 14px;">
                                     <HBox alignment="CENTER_LEFT" spacing="8.0">
-                                        <Label text="Seleção:" textFill="#475569"><font><Font name="Arial Bold" size="12.0" /></font></Label>
-                                        <Label fx:id="lblResumoInativas" text="Nenhuma selecionada" textFill="#054685"><font><Font name="Arial Bold" size="12.0" /></font></Label>
+                                        <Label style="-fx-text-fill: #111827;" text="Seleção:"><font><Font name="Arial Bold" size="12.0" /></font></Label>
+                                        <Label fx:id="lblResumoInativas" style="-fx-text-fill: #111827;" text="Nenhuma selecionada"><font><Font name="Arial Bold" size="12.0" /></font></Label>
                                     </HBox>
                                     <HBox alignment="CENTER_RIGHT">
                                         <Button mnemonicParsing="false" onAction="#onDesmarcarInativas" style="-fx-background-color: transparent; -fx-cursor: hand;" text="Desmarcar seleção" textFill="#94a3b8"><font><Font name="Arial" size="11.0" /></font></Button>

@@ -403,6 +403,14 @@ public class HomeController implements Initializable {
             exibirErroNavegacao("Cadastro de Turma", e);
         }
     }
+    @FXML
+    public void onClickGerenciarContas(ActionEvent event) {
+        try {
+            MainApplication.trocadorDeTelas("excluir-conta.fxml");
+        } catch (IOException e) {
+            exibirErroNavegacao("Gerenciar Contas", e);
+        }
+    }
 
     @FXML
     public void onClickCadastro(ActionEvent event) {

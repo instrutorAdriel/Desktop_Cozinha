@@ -4,6 +4,7 @@ import com.sigec.system.sigec.DAOS.ExcluirContaDAO;
 import com.sigec.system.sigec.DAOS.ExcluirContaDAO.Conta;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -36,6 +37,7 @@ public class ExcluirContaController {
     private static final DateTimeFormatter FMT_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter FMT_HORA = DateTimeFormatter.ofPattern("HH:mm:ss");
 
+    private boolean carregado;
     private final ExcluirContaDAO dao = new ExcluirContaDAO();
     private final ObservableList<Conta> ativas = FXCollections.observableArrayList();
     private final ObservableList<Conta> inativas = FXCollections.observableArrayList();
@@ -45,7 +47,19 @@ public class ExcluirContaController {
         iniciarRelogio();
         configurarLista(listaAtivas, ativas, txtPesquisarAtivas, lblResumoAtivas, btnInativar);
         configurarLista(listaInativas, inativas, txtPesquisarInativas, lblResumoInativas, btnAtivar);
-        carregar();
+
+        // initialize() roda dentro de FXMLLoader.load(), antes da tela entrar na cena e com a tela
+        // anterior ainda visível/animando. Os dados só são carregados quando a tela é anexada.
+        loadingOverlay.sceneProperty().addListener((o, antiga, cena) -> {
+            if (cena != null && !carregado) {
+                carregado = true;
+                Platform.runLater(this::carregar);
+            }
+        });
+        if (loadingOverlay.getScene() != null && !carregado) {
+            carregado = true;
+            Platform.runLater(this::carregar);
+        }
     }
 
     // ---------- UI ----------
