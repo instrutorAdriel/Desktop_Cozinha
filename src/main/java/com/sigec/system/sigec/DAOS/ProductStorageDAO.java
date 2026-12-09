@@ -14,10 +14,14 @@ import java.util.List;
 public class ProductStorageDAO {
 
     public List<ListaEstoque> buscarTodosProdutosEstoque() {
-        return buscarProdutosPorFiltro("", "Todas", "Todos");
+        return buscarProdutosPorFiltro("", "Todas", "Todos", "Todas");
     }
 
     public List<ListaEstoque> buscarProdutosPorFiltro(String termo, String unidade, String curso) {
+        return buscarProdutosPorFiltro(termo, unidade, curso, "Todas");
+    }
+
+    public List<ListaEstoque> buscarProdutosPorFiltro(String termo, String unidade, String curso, String turma) {
         List<ListaEstoque> lista = new ArrayList<>();
         StringBuilder sql = new StringBuilder();
 
@@ -62,6 +66,23 @@ public class ProductStorageDAO {
             sql.append("      AND TRIM(cu.nome_curso) = TRIM(?) ");
             sql.append(") ");
             parametros.add(curso.trim());
+        }
+
+        if (turma != null && !turma.equals("Todas") && !turma.trim().isEmpty()) {
+            sql.append("AND EXISTS ( ");
+            sql.append("    SELECT 1 FROM insumo_ficha inf ");
+            sql.append("    JOIN ficha f ON f.id_ficha = inf.id_ficha ");
+            sql.append("    JOIN agendamento a ON a.id_ficha = f.id_ficha ");
+            sql.append("    JOIN turma t ON t.id_turma = a.id_turma ");
+            sql.append("    JOIN laboratorio l ON l.id_laboratorio = t.id_laboratorio ");
+            sql.append("    WHERE inf.id_produto = p.id_produto ");
+            sql.append("      AND f.situacao = 'A' ");
+            sql.append("      AND a.situacao = 'A' ");
+            sql.append("      AND t.situacao = 'A' ");
+            sql.append("      AND l.id_unidade = i.id_unidade ");
+            sql.append("      AND TRIM(t.nome_turma) = TRIM(?) ");
+            sql.append(") ");
+            parametros.add(turma.trim());
         }
 
         try (Connection conn = ConfigDataBase.getConnection();

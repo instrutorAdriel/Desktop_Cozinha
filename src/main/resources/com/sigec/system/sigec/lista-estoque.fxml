@@ -316,7 +316,7 @@
                                 </HBox>
 
                                 <!-- Filtros e ações -->
-                                <HBox alignment="BOTTOM_LEFT" spacing="12.0">
+                                <HBox alignment="BOTTOM_LEFT" spacing="10.0">
                                     <children>
                                         <VBox spacing="3.0" HBox.hgrow="SOMETIMES">
                                             <children>
@@ -325,7 +325,7 @@
                                                         <Font name="Arial Bold" size="12.0" />
                                                     </font>
                                                 </Label>
-                                                <TextField fx:id="FiltrarProdutos" maxWidth="1.7976931348623157E308" minWidth="180.0" prefHeight="35.0" prefWidth="220.0" promptText="🔍 Buscar no estoque..." styleClass="search-field">
+                                                <TextField fx:id="FiltrarProdutos" maxWidth="1.7976931348623157E308" minWidth="150.0" prefHeight="35.0" prefWidth="180.0" promptText="🔍 Buscar no estoque..." styleClass="search-field">
                                                     <font>
                                                         <Font name="Arial" size="13.0" />
                                                     </font>
@@ -333,7 +333,7 @@
                                             </children>
                                         </VBox>
 
-                                        <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onPesquisarClick" prefHeight="35.0" prefWidth="95.0" styleClass="btn-action-secondary" text="Pesquisar">
+                                        <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onPesquisarClick" prefHeight="35.0" prefWidth="88.0" styleClass="btn-action-secondary" text="Pesquisar">
                                             <font>
                                                 <Font name="Arial Bold" size="13.0" />
                                             </font>
@@ -346,7 +346,7 @@
                                                         <Font name="Arial Bold" size="12.0" />
                                                     </font>
                                                 </Label>
-                                                <ChoiceBox fx:id="cbUnidade" maxWidth="1.7976931348623157E308" minWidth="220.0" prefHeight="35.0" prefWidth="300.0" styleClass="custom-choice-box" />
+                                                <ChoiceBox fx:id="cbUnidade" maxWidth="1.7976931348623157E308" minWidth="140.0" prefHeight="35.0" prefWidth="190.0" styleClass="custom-choice-box" />
                                             </children>
                                         </VBox>
 
@@ -357,24 +357,35 @@
                                                         <Font name="Arial Bold" size="12.0" />
                                                     </font>
                                                 </Label>
-                                                <ChoiceBox fx:id="cbCurso" disable="true" maxWidth="1.7976931348623157E308" minWidth="220.0" prefHeight="35.0" prefWidth="300.0" styleClass="custom-choice-box" />
+                                                <ChoiceBox fx:id="cbCurso" disable="true" maxWidth="1.7976931348623157E308" minWidth="140.0" prefHeight="35.0" prefWidth="190.0" styleClass="custom-choice-box" />
+                                            </children>
+                                        </VBox>
+
+                                        <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                            <children>
+                                                <Label text="Turma" textFill="#475569">
+                                                    <font>
+                                                        <Font name="Arial Bold" size="12.0" />
+                                                    </font>
+                                                </Label>
+                                                <ChoiceBox fx:id="cbTurma" disable="true" maxWidth="1.7976931348623157E308" minWidth="140.0" prefHeight="35.0" prefWidth="190.0" styleClass="custom-choice-box" />
                                             </children>
                                         </VBox>
 
                                         <!-- Espaço fixo entre filtros e ações -->
-                                        <Pane minWidth="20.0" prefWidth="20.0" />
+                                        <Pane minWidth="10.0" prefWidth="10.0" />
 
-                                        <Button fx:id="remover" minWidth="-Infinity" mnemonicParsing="false" onAction="#onRemoverProdutoClick" prefHeight="35.0" prefWidth="95.0" styleClass="btn-action-danger" text="Excluir">
+                                        <Button fx:id="remover" minWidth="-Infinity" mnemonicParsing="false" onAction="#onRemoverProdutoClick" prefHeight="35.0" prefWidth="85.0" styleClass="btn-action-danger" text="Excluir">
                                             <font>
                                                 <Font name="Arial Bold" size="13.0" />
                                             </font>
                                         </Button>
-                                        <Button fx:id="editar" minWidth="-Infinity" mnemonicParsing="false" onAction="#onEditarProduto" prefHeight="35.0" prefWidth="95.0" styleClass="btn-action-secondary" text="Editar">
+                                        <Button fx:id="editar" minWidth="-Infinity" mnemonicParsing="false" onAction="#onEditarProduto" prefHeight="35.0" prefWidth="85.0" styleClass="btn-action-secondary" text="Editar">
                                             <font>
                                                 <Font name="Arial Bold" size="13.0" />
                                             </font>
                                         </Button>
-                                        <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onClickAddProduto" prefHeight="35.0" prefWidth="95.0" styleClass="btn-action-primary" text="Adicionar">
+                                        <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onClickAddProduto" prefHeight="35.0" prefWidth="90.0" styleClass="btn-action-primary" text="Adicionar">
                                             <font>
                                                 <Font name="Arial Bold" size="13.0" />
                                             </font>

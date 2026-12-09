@@ -47,6 +47,7 @@ public class ListaController implements Initializable {
 
     private static final Opcao TODAS_UNIDADES = new Opcao(0, "Todas");
     private static final Opcao TODOS_CURSOS = new Opcao(0, "Todos");
+    private static final Opcao TODAS_TURMAS = new Opcao(0, "Todas");
 
     private final RelatorioInsumosDAO relatorioDAO = new RelatorioInsumosDAO();
     private boolean atualizandoFiltros = false;
@@ -71,6 +72,9 @@ public class ListaController implements Initializable {
 
     @FXML
     private ChoiceBox<Opcao> cbCurso;
+
+    @FXML
+    private ChoiceBox<Opcao> cbTurma;
 
     @FXML
     private CheckBox chkPereciveis;
@@ -151,7 +155,6 @@ public class ListaController implements Initializable {
         quantidadeProduto.setCellValueFactory(new PropertyValueFactory<>("quantidadeProduto"));
         unidadeProduto.setCellValueFactory(new PropertyValueFactory<>("unidadeProduto"));
 
-        // Faz as colunas preencherem 100% da largura da tabela
         ListaEstoque.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
 
         nomeProduto.prefWidthProperty().bind(ListaEstoque.widthProperty().multiply(0.34));
@@ -160,7 +163,6 @@ public class ListaController implements Initializable {
         quantidadeProduto.prefWidthProperty().bind(ListaEstoque.widthProperty().multiply(0.14));
         unidadeProduto.prefWidthProperty().bind(ListaEstoque.widthProperty().multiply(0.10));
 
-        // Comparador em português (ordena A-Z corretamente mesmo com acentos como "Açúcar")
         java.text.Collator collator = java.text.Collator.getInstance(java.util.Locale.of("pt", "BR"));
         collator.setStrength(java.text.Collator.PRIMARY);
         java.util.Comparator<String> comparadorTexto = (a, b) -> {
@@ -175,7 +177,6 @@ public class ListaController implements Initializable {
         tipoProduto.setComparator(comparadorTexto);
         unidadeProduto.setComparator(comparadorTexto);
 
-        // Permite ordenar ao clicar no cabeçalho, mas mantém largura e posição fixas
         ListaEstoque.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         for (TableColumn<ListaEstoque, ?> col : ListaEstoque.getColumns()) {
             col.setSortable(true);
@@ -183,18 +184,26 @@ public class ListaController implements Initializable {
             col.setReorderable(false);
         }
 
-        // Já inicia ordenado por Produtos de A-Z ao carregar a tela
         nomeProduto.setSortType(TableColumn.SortType.ASCENDING);
         ListaEstoque.getSortOrder().setAll(nomeProduto);
-
-
     }
 
     private void configurarFiltros() {
+        if (cbTurma != null) {
+            cbTurma.setDisable(true);
+            configurarTooltip(cbTurma);
+            cbTurma.getSelectionModel().selectedItemProperty().addListener((obs, antiga, nova) -> {
+                if (!atualizandoFiltros && nova != null && !cbTurma.isDisabled()) {
+                    onPesquisarClick(new ActionEvent());
+                }
+            });
+        }
+
         if (cbCurso != null) {
             cbCurso.setDisable(true);
             configurarTooltip(cbCurso);
             cbCurso.getSelectionModel().selectedItemProperty().addListener((obs, antigo, novo) -> {
+                onCursoSelecionado(novo);
                 if (!atualizandoFiltros && novo != null && !cbCurso.isDisabled()) {
                     onPesquisarClick(new ActionEvent());
                 }
@@ -246,6 +255,7 @@ public class ListaController implements Initializable {
         try {
             cbCurso.getItems().clear();
             cbCurso.getSelectionModel().clearSelection();
+            limparDesabilitarTurmas();
 
             if (unidade == null || unidade.id() == 0) {
                 cbCurso.setDisable(true);
@@ -261,9 +271,48 @@ public class ListaController implements Initializable {
             cbCurso.getSelectionModel().select(TODOS_CURSOS);
         } catch (SQLException e) {
             cbCurso.setDisable(true);
+            limparDesabilitarTurmas();
             exibirAlerta(Alert.AlertType.ERROR, "Erro", "Não foi possível carregar os cursos da unidade: " + e.getMessage());
         } finally {
             atualizandoFiltros = estadoAnterior;
+        }
+    }
+
+    private void onCursoSelecionado(Opcao curso) {
+        if (cbTurma == null) {
+            return;
+        }
+
+        boolean estadoAnterior = atualizandoFiltros;
+        atualizandoFiltros = true;
+        try {
+            limparDesabilitarTurmas();
+
+            Opcao unidade = cbUnidade != null ? cbUnidade.getValue() : null;
+            if (unidade == null || unidade.id() == 0 || curso == null || curso.id() == 0) {
+                return;
+            }
+
+            List<Opcao> turmas = new ArrayList<>();
+            turmas.add(TODAS_TURMAS);
+            turmas.addAll(relatorioDAO.listarTurmasPorCursoEUnidade(curso.id(), unidade.id()));
+
+            cbTurma.setItems(FXCollections.observableArrayList(turmas));
+            cbTurma.setDisable(false);
+            cbTurma.getSelectionModel().select(TODAS_TURMAS);
+        } catch (SQLException e) {
+            limparDesabilitarTurmas();
+            exibirAlerta(Alert.AlertType.ERROR, "Erro", "Não foi possível carregar as turmas do curso: " + e.getMessage());
+        } finally {
+            atualizandoFiltros = estadoAnterior;
+        }
+    }
+
+    private void limparDesabilitarTurmas() {
+        if (cbTurma != null) {
+            cbTurma.getItems().clear();
+            cbTurma.getSelectionModel().clearSelection();
+            cbTurma.setDisable(true);
         }
     }
 
@@ -276,9 +325,12 @@ public class ListaController implements Initializable {
         String curso = (cbCurso != null && !cbCurso.isDisabled() && cbCurso.getValue() != null)
                 ? cbCurso.getValue().nome()
                 : TODOS_CURSOS.nome();
+        String turma = (cbTurma != null && !cbTurma.isDisabled() && cbTurma.getValue() != null)
+                ? cbTurma.getValue().nome()
+                : TODAS_TURMAS.nome();
 
         ProductStorageDAO dao = new ProductStorageDAO();
-        List<ListaEstoque> produtosFiltrados = dao.buscarProdutosPorFiltro(termoBusca, unidade, curso);
+        List<ListaEstoque> produtosFiltrados = dao.buscarProdutosPorFiltro(termoBusca, unidade, curso, turma);
 
         obsLista.setAll(produtosFiltrados);
         ListaEstoque.refresh();
