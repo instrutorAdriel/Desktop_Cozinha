@@ -11,7 +11,7 @@ import java.util.List;
 public class CategoriaDAO {
     public static List<String> listarNomesCategorias() {
         List<String> categorias = new ArrayList<>();
-        String sql = "SELECT nome_categoria FROM categoria ORDER BY nome_categoria";
+        String sql = "SELECT nome_categoria FROM categoria WHERE id_categoria IN (4, 6, 7, 8) ORDER BY nome_categoria";
 
         try (Connection conn = ConfigDataBase.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
