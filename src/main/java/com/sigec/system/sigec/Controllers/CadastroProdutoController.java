@@ -18,6 +18,7 @@ import java.util.ResourceBundle;
 public class CadastroProdutoController implements Initializable {
 
     @FXML private TextField txtNomeProduto;
+    @FXML private TextField txtCodigoMxm;
     @FXML private TextField txtQtdAtual;
     @FXML private TextField txtEstoqueMinimo;
     @FXML private ChoiceBox<String> txtTipoProduto;
@@ -49,11 +50,18 @@ public class CadastroProdutoController implements Initializable {
             }
         });
         txtDataValidade.setEditable(false);
+
+        txtCodigoMxm.textProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null && newVal.length() > 30) {
+                txtCodigoMxm.setText(oldVal);
+            }
+        });
     }
 
     @FXML
     public void onCadastrar(ActionEvent event) {
         String nome = txtNomeProduto.getText();
+        String codigoMxm = txtCodigoMxm.getText();
         String categoria = txtTipoProduto.getValue();
         String unidadeMedida = txtUnidadeDeMedida.getValue();
         String unidade = cbUnidade.getValue();
@@ -87,8 +95,7 @@ public class CadastroProdutoController implements Initializable {
             return;
         }
 
-        boolean sucesso = dao.adicionarProduto(nome, categoria, quantidade, estoqueMinimo,
-                unidadeMedida, lote, validade, unidade);
+        boolean sucesso = dao.adicionarProduto(nome, codigoMxm, categoria, quantidade, estoqueMinimo, unidadeMedida, lote, validade, unidade, null);
 
         if (sucesso) {
             exibirAlerta(Alert.AlertType.INFORMATION, "Sucesso", "Produto cadastrado com sucesso!");
