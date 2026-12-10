@@ -224,12 +224,19 @@ public class ProductStorageDAO {
     public boolean adicionarProduto(String nome, String nomeCategoria, double quantidade, double estoqueMinimo,
                                     String unidadeMedida, String lote, LocalDate dataValidade,
                                     String nomeUnidade) {
-        return adicionarProduto(nome, nomeCategoria, quantidade, estoqueMinimo,
+        return adicionarProduto(nome, null, nomeCategoria, quantidade, estoqueMinimo,
                 unidadeMedida, lote, dataValidade, nomeUnidade, null);
     }
 
     public boolean adicionarProduto(String nome, String nomeCategoria, double quantidade, double estoqueMinimo,
                                     String unidadeMedida, String lote, LocalDate dataValidade,
+                                    String nomeUnidade, Integer idFicha) {
+        return adicionarProduto(nome, null, nomeCategoria, quantidade, estoqueMinimo,
+                unidadeMedida, lote, dataValidade, nomeUnidade, idFicha);
+    }
+
+    public boolean adicionarProduto(String nome, String codigoMxm, String nomeCategoria, double quantidade,
+                                    double estoqueMinimo, String unidadeMedida, String lote, LocalDate dataValidade,
                                     String nomeUnidade, Integer idFicha) {
         Connection conn = null;
         try {
@@ -239,6 +246,7 @@ public class ProductStorageDAO {
             int idCategoria = obterOuCriarCategoria(conn, nomeCategoria);
             int idUnidade = obterIdUnidade(conn, nomeUnidade);
             int idProduto = -1;
+            String codigoMxmLimpo = (codigoMxm == null || codigoMxm.isBlank()) ? null : codigoMxm.trim();
 
             String sqlBuscaProd = "SELECT id_produto FROM produto WHERE LOWER(TRIM(nome_produto)) = LOWER(TRIM(?)) LIMIT 1";
             try (PreparedStatement stmtBusca = conn.prepareStatement(sqlBuscaProd)) {
@@ -251,19 +259,30 @@ public class ProductStorageDAO {
             }
 
             if (idProduto > 0) {
-                String sqlReativar = "UPDATE produto SET situacao = 'A', unidade_m = ?, id_categoria = ? WHERE id_produto = ?";
+                String sqlReativar = "UPDATE produto SET situacao = 'A', unidade_m = ?, id_categoria = ?, " +
+                        "codigo_mxm = COALESCE(?, codigo_mxm) WHERE id_produto = ?";
                 try (PreparedStatement stmtUpd = conn.prepareStatement(sqlReativar)) {
                     stmtUpd.setString(1, unidadeMedida);
                     stmtUpd.setInt(2, idCategoria);
-                    stmtUpd.setInt(3, idProduto);
+                    if (codigoMxmLimpo != null) {
+                        stmtUpd.setString(3, codigoMxmLimpo);
+                    } else {
+                        stmtUpd.setNull(3, java.sql.Types.VARCHAR);
+                    }
+                    stmtUpd.setInt(4, idProduto);
                     stmtUpd.executeUpdate();
                 }
             } else {
-                String sqlProduto = "INSERT INTO produto (nome_produto, unidade_m, situacao, id_categoria) VALUES (?, ?, 'A', ?)";
+                String sqlProduto = "INSERT INTO produto (nome_produto, codigo_mxm, unidade_m, situacao, id_categoria) VALUES (?, ?, ?, 'A', ?)";
                 try (PreparedStatement stmt = conn.prepareStatement(sqlProduto, Statement.RETURN_GENERATED_KEYS)) {
                     stmt.setString(1, nome.trim());
-                    stmt.setString(2, unidadeMedida);
-                    stmt.setInt(3, idCategoria);
+                    if (codigoMxmLimpo != null) {
+                        stmt.setString(2, codigoMxmLimpo);
+                    } else {
+                        stmt.setNull(2, java.sql.Types.VARCHAR);
+                    }
+                    stmt.setString(3, unidadeMedida);
+                    stmt.setInt(4, idCategoria);
                     stmt.executeUpdate();
                     try (ResultSet rs = stmt.getGeneratedKeys()) {
                         if (!rs.next()) throw new Exception("ID do produto não gerado.");
