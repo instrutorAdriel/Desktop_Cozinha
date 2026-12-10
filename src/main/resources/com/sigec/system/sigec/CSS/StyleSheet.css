@@ -1432,3 +1432,53 @@ ESTILOS DA PÁGINA INICIAL (HOME)
 #btnNavSolicitacoes .image-view {
     -fx-image: url("../imagens/sino.png");
 }
+
+/* */
+
+/* Modo de preparo */
+.textarea-preparo, .textarea-preparo .content {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 8;
+}
+.textarea-preparo {
+    -fx-border-color: #cbd5e1;
+    -fx-border-radius: 8;
+    -fx-font-size: 13px;
+}
+.textarea-preparo:focused { -fx-border-color: #054685; }
+
+/* Botões segmentados */
+.seg-btn-left, .seg-btn-right {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #054685;
+    -fx-text-fill: #054685;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+.seg-btn-left  { -fx-background-radius: 8 0 0 8; -fx-border-radius: 8 0 0 8; }
+.seg-btn-right { -fx-background-radius: 0 8 8 0; -fx-border-radius: 0 8 8 0; }
+.seg-btn-left:selected, .seg-btn-right:selected {
+    -fx-background-color: #054685;
+    -fx-text-fill: #ffffff;
+}
+
+/* Lista de pesquisa */
+.lista-pesquisa {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+.lista-pesquisa .list-cell {
+    -fx-padding: 7 12;
+    -fx-font-size: 13px;
+    -fx-text-fill: #1e293b;
+    -fx-background-color: #ffffff;
+    -fx-border-color: transparent transparent #f1f5f9 transparent;
+}
+.lista-pesquisa .list-cell:hover { -fx-background-color: #eff6ff; }
+.lista-pesquisa .list-cell:filled:selected {
+    -fx-background-color: #ff9800;
+    -fx-text-fill: #ffffff;
+}
+.lista-pesquisa .list-cell:empty { -fx-border-color: transparent; }
