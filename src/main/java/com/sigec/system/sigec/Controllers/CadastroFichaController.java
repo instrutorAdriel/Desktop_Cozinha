@@ -41,6 +41,7 @@ public class CadastroFichaController {
 
     @FXML private ChoiceBox<Opcao> cursoSelect;
     @FXML private ChoiceBox<String> situacaoSelect;
+    @FXML private ComboBox<String> categoriaSelect;
     @FXML private TextField txtNomeFicha, txtQuantidade, txtPesquisaItem;
     @FXML private TextArea txtModoPreparo;
 
@@ -63,12 +64,16 @@ public class CadastroFichaController {
         situacaoSelect.setItems(FXCollections.observableArrayList("Ativo", "Inativo"));
         situacaoSelect.setValue("Ativo");
 
+        // Categoria: limita a 50 caracteres (varchar(50))
+        categoriaSelect.getEditor().setTextFormatter(new TextFormatter<String>(c ->
+                c.getControlNewText().length() <= 50 ? c : null));
+
         // Tipo (segmentado)
         ToggleGroup grupo = new ToggleGroup();
         tglInsumo.setToggleGroup(grupo);
         tglUtensilio.setToggleGroup(grupo);
         grupo.selectedToggleProperty().addListener((o, antigo, novo) -> {
-            if (novo == null) { antigo.setSelected(true); return; } // nunca fica sem seleção
+            if (novo == null) { antigo.setSelected(true); return; }
             trocarTipo();
         });
 
@@ -91,10 +96,9 @@ public class CadastroFichaController {
             lblItemSelecionado.getStyleClass().setAll("label", n != null ? "form-label" : "section-subtitle");
         });
 
-        listaItens.setOnMouseClicked(ev -> { if (ev.getClickCount() == 2) txtQuantidade.requestFocus(); });
-        listaItens.setOnKeyPressed(ev -> { if (ev.getCode() == KeyCode.ENTER) txtQuantidade.requestFocus(); });
+        listaItens.setOnMouseClicked(ev -> { if (ev.getClickCount() == 2) avancarOuAdicionar(); });
+        listaItens.setOnKeyPressed(ev -> { if (ev.getCode() == KeyCode.ENTER) avancarOuAdicionar(); });
 
-        // Quantidade: só números, Enter adiciona
         txtQuantidade.setTextFormatter(new TextFormatter<String>(c -> c.getControlNewText().matches("\\d{0,7}") ? c : null));
         txtQuantidade.setOnAction(ev -> onAdicionarItem(null));
 
@@ -102,7 +106,9 @@ public class CadastroFichaController {
         colTipo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().tipo()));
         colItem.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().nome()));
         colQuantidade.setCellValueFactory(c -> new SimpleStringProperty(
-                c.getValue().quantidade() + ("Insumo".equals(c.getValue().tipo()) ? " " + c.getValue().unidade() : " un")));
+                "Insumo".equals(c.getValue().tipo())
+                        ? c.getValue().quantidade() + " " + c.getValue().unidade()
+                        : "—"));
         tabelaItensFicha.setItems(itens);
         tabelaItensFicha.setOnKeyPressed(ev -> { if (ev.getCode() == KeyCode.DELETE) onRemoverItem(null); });
         itens.addListener((ListChangeListener<ItemFicha>) c -> atualizarResumo());
@@ -117,6 +123,8 @@ public class CadastroFichaController {
 
         trocarTipo();
         carregarCursos();
+        carregarCategorias();
+        atualizarResumo();
     }
 
     private String tipoAtual() { return tglInsumo.isSelected() ? "Insumo" : "Utensílio"; }
@@ -126,8 +134,17 @@ public class CadastroFichaController {
         fonteAtual.setAll(insumo ? produtos : utensilios);
         txtPesquisaItem.clear();
         txtPesquisaItem.setPromptText(insumo ? "🔍  Pesquisar insumo..." : "🔍  Pesquisar utensílio...");
+        txtQuantidade.clear();
+        txtQuantidade.setDisable(!insumo);
+        txtQuantidade.setPromptText(insumo ? "Quantidade" : "Não se aplica");
         listaItens.getSelectionModel().clearSelection();
         Platform.runLater(txtPesquisaItem::requestFocus);
+    }
+
+    private void avancarOuAdicionar() {
+        if (listaItens.getSelectionModel().getSelectedItem() == null) return;
+        if (tglInsumo.isSelected()) txtQuantidade.requestFocus();
+        else onAdicionarItem(null);
     }
 
     private static String normalizar(String s) {
@@ -145,6 +162,15 @@ public class CadastroFichaController {
         }
     }
 
+    private void carregarCategorias() {
+        try {
+            categoriaSelect.setItems(FXCollections.observableArrayList(FichaDAO.listarCategorias()));
+        } catch (SQLException e) {
+            alerta(Alert.AlertType.ERROR, "Erro", "Não foi possível carregar as categorias.");
+            e.printStackTrace();
+        }
+    }
+
     private void atualizarResumo() {
         long ins = itens.stream().filter(i -> "Insumo".equals(i.tipo())).count();
         lblResumoItens.setText(ins + " insumos • " + (itens.size() - ins) + " utensílios");
@@ -156,12 +182,15 @@ public class CadastroFichaController {
         String tipo = tipoAtual();
         if (item == null) { alerta(Alert.AlertType.WARNING, "Atenção", "Selecione um item na lista."); return; }
 
-        String txt = txtQuantidade.getText();
-        int qtd = (txt == null || txt.isBlank()) ? 0 : Integer.parseInt(txt);
-        if (qtd <= 0) {
-            alerta(Alert.AlertType.WARNING, "Atenção", "Informe uma quantidade maior que zero.");
-            txtQuantidade.requestFocus();
-            return;
+        int qtd = 1;
+        if ("Insumo".equals(tipo)) {
+            String txt = txtQuantidade.getText();
+            qtd = (txt == null || txt.isBlank()) ? 0 : Integer.parseInt(txt);
+            if (qtd <= 0) {
+                alerta(Alert.AlertType.WARNING, "Atenção", "Informe uma quantidade maior que zero.");
+                txtQuantidade.requestFocus();
+                return;
+            }
         }
 
         if (itens.stream().anyMatch(i -> i.tipo().equals(tipo) && i.idItem() == item.id())) {
@@ -186,10 +215,12 @@ public class CadastroFichaController {
     @FXML
     void onCadastrarFicha(ActionEvent e) {
         String nome = txtNomeFicha.getText() != null ? txtNomeFicha.getText().trim() : "";
+        String textoCategoria = categoriaSelect.getEditor().getText();
+        String categoria = textoCategoria != null ? textoCategoria.trim() : "";
         Opcao curso = cursoSelect.getValue();
 
-        if (nome.isEmpty() || curso == null) {
-            alerta(Alert.AlertType.WARNING, "Campos obrigatórios", "Informe o nome da ficha e o curso.");
+        if (nome.isEmpty() || curso == null || categoria.isEmpty()) {
+            alerta(Alert.AlertType.WARNING, "Campos obrigatórios", "Informe o nome, o curso e a categoria.");
             return;
         }
         if (itens.isEmpty()) {
@@ -203,7 +234,7 @@ public class CadastroFichaController {
 
         Task<Void> task = new Task<>() {
             @Override protected Void call() throws Exception {
-                FichaDAO.cadastrarFicha(nome, preparo, null, situacao, curso.id(), copia);
+                FichaDAO.cadastrarFicha(nome, preparo, categoria, situacao, curso.id(), copia);
                 return null;
             }
         };
@@ -211,6 +242,7 @@ public class CadastroFichaController {
             mostrarLoading(false);
             alerta(Alert.AlertType.INFORMATION, "Sucesso", "Ficha '" + nome + "' cadastrada com sucesso!");
             onLimparFormulario(null);
+            carregarCategorias();
         });
         task.setOnFailed(ev -> {
             mostrarLoading(false);
@@ -228,8 +260,9 @@ public class CadastroFichaController {
     void onLimparFormulario(ActionEvent e) {
         txtNomeFicha.clear();
         txtModoPreparo.clear();
-        txtQuantidade.clear();
         cursoSelect.setValue(null);
+        categoriaSelect.setValue(null);
+        categoriaSelect.getEditor().clear();
         situacaoSelect.setValue("Ativo");
         tglInsumo.setSelected(true);
         trocarTipo();

@@ -250,6 +250,14 @@
 
                                                         <VBox spacing="5.0">
                                                             <children>
+                                                                <Label styleClass="form-label" text="Categoria *" />
+                                                                <ComboBox fx:id="categoriaSelect" editable="true" maxWidth="1.7976931348623157E308" prefHeight="36.0" styleClass="combo-cadastro" visibleRowCount="8" />
+                                                            </children>
+                                                        </VBox>
+
+
+                                                        <VBox spacing="5.0">
+                                                            <children>
                                                                 <Label styleClass="form-label" text="Situação *" />
                                                                 <ChoiceBox fx:id="situacaoSelect" maxWidth="1.7976931348623157E308" prefHeight="36.0" styleClass="choice-box-cadastro" />
                                                             </children>

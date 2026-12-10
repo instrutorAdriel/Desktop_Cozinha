@@ -13,6 +13,7 @@ public class FichaDAO {
         @Override public String toString() { return nome; }
     }
 
+    /** Para utensílios, "quantidade" é ignorada (cada peça é única, identificada pelo patrimônio). */
     public record ItemFicha(String tipo, int idItem, String nome, int quantidade, String unidade) {}
 
     public static List<Opcao> listarCursos() throws SQLException {
@@ -33,10 +34,31 @@ public class FichaDAO {
         return listarItens(sql);
     }
 
+
     public static List<ItemOpcao> listarUtensilios() throws SQLException {
-        String sql = "SELECT id_utensilio, nome_utensilio, 'un' AS un FROM utensilio ORDER BY nome_utensilio";
+        String sql = "SELECT id_utensilio, " +
+                "CASE WHEN numero_patrimonio IS NULL OR numero_patrimonio = 0 " +
+                "     THEN CONCAT(nome_utensilio, ' (Sem patrimônio)') " +
+                "     ELSE CONCAT(nome_utensilio, ' (Pat. ', numero_patrimonio, ')') END AS nome, " +
+                "'un' AS un " +
+                "FROM utensilio WHERE situacao = 'A' " +
+                "ORDER BY nome_utensilio, numero_patrimonio";
         return listarItens(sql);
     }
+
+    public static List<String> listarCategorias() throws SQLException {
+        List<String> lista = new ArrayList<>();
+        String sql = "SELECT DISTINCT categoria FROM ficha " +
+                "WHERE categoria IS NOT NULL AND TRIM(categoria) <> '' ORDER BY categoria";
+        try (Connection c = ConfigDataBase.getConnection();
+             PreparedStatement st = c.prepareStatement(sql);
+             ResultSet rs = st.executeQuery()) {
+            while (rs.next()) lista.add(rs.getString(1));
+        }
+        return lista;
+    }
+
+
 
     private static List<ItemOpcao> listarItens(String sql) throws SQLException {
         List<ItemOpcao> lista = new ArrayList<>();
@@ -79,10 +101,11 @@ public class FichaDAO {
                     st.executeUpdate();
                 }
 
+                boolean temInsumo = false, temUtensilio = false;
                 try (PreparedStatement ins = c.prepareStatement(
                         "INSERT INTO insumo_ficha (id_ficha, id_produto, quantidade, unidade_medida) VALUES (?, ?, ?, ?)");
                      PreparedStatement ute = c.prepareStatement(
-                             "INSERT INTO utensilio_ficha (id_ficha, id_utensilio, quantidade) VALUES (?, ?, ?)")) {
+                             "INSERT INTO utensilio_ficha (id_ficha, id_utensilio) VALUES (?, ?)")) {
                     for (ItemFicha it : itens) {
                         if ("Insumo".equals(it.tipo())) {
                             ins.setInt(1, idFicha);
@@ -90,20 +113,23 @@ public class FichaDAO {
                             ins.setInt(3, it.quantidade());
                             ins.setString(4, it.unidade());
                             ins.addBatch();
+                            temInsumo = true;
                         } else {
                             ute.setInt(1, idFicha);
                             ute.setInt(2, it.idItem());
-                            ute.setInt(3, it.quantidade());
                             ute.addBatch();
+                            temUtensilio = true;
                         }
                     }
-                    ins.executeBatch();
-                    ute.executeBatch();
+                    if (temInsumo) ins.executeBatch();
+                    if (temUtensilio) ute.executeBatch();
                 }
                 c.commit();
             } catch (SQLException e) {
                 c.rollback();
                 throw e;
+            } finally {
+                c.setAutoCommit(true);
             }
         }
     }

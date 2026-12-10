@@ -1482,3 +1482,86 @@ ESTILOS DA PÁGINA INICIAL (HOME)
     -fx-text-fill: #ffffff;
 }
 .lista-pesquisa .list-cell:empty { -fx-border-color: transparent; }
+
+/* ===== ComboBox Categoria ===== */
+/* ===== ComboBox Categoria (igual ao ChoiceBox) ===== */
+.combo-cadastro {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 8px;
+    -fx-border-color: #cbd5e1;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-font-family: "Arial";
+    -fx-font-size: 13px;
+}
+.combo-cadastro:focused,
+.combo-cadastro:showing { -fx-border-color: #054584; }
+
+/* Remove a caixa interna do editor */
+.combo-cadastro .text-field,
+.combo-cadastro .text-field:focused {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-effect: null;
+    -fx-text-fill: #1e293b;
+    -fx-prompt-text-fill: #94a3b8;
+    -fx-padding: 0 12px;
+}
+
+/* Seta sem divisória */
+.combo-cadastro .arrow-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 0 14px 0 8px;
+}
+.combo-cadastro .arrow {
+    -fx-background-color: #054584;
+    -fx-padding: 3px 5px;
+}
+
+
+/* Popup */
+.combo-cadastro .list-view {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 6px;
+    -fx-border-color: #cbd5e1;
+    -fx-border-radius: 6px;
+    -fx-padding: 4px 0;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.15), 10, 0, 0, 3);
+}
+.combo-cadastro .list-view .list-cell {
+    -fx-background-color: #ffffff;
+    -fx-text-fill: #1e293b;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 8px 14px;
+    -fx-pref-height: 34px;
+    -fx-min-height: 34px;
+    -fx-max-height: 34px;
+    -fx-border-width: 0;
+    -fx-font-size: 13px;
+}
+.combo-cadastro .list-view .list-cell:hover {
+    -fx-background-color: #e8f0fa;
+    -fx-text-fill: #054584;
+}
+.combo-cadastro .list-view .list-cell:filled:selected {
+    -fx-background-color: #054584;
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+}
+.combo-cadastro .list-view .list-cell:empty { -fx-background-color: transparent; }
+.combo-cadastro .list-view .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 8px;
+}
+.combo-cadastro .list-view .scroll-bar .thumb {
+    -fx-background-color: #cbd5e1;
+    -fx-background-radius: 4px;
+}
