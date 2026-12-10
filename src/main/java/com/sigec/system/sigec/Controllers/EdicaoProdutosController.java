@@ -23,6 +23,7 @@ import java.util.ResourceBundle;
 public class EdicaoProdutosController implements Initializable {
 
     @FXML private TextField txtNomeProduto;
+    @FXML private TextField txtCodigoMxm;
     @FXML private TextField txtQtdAtual;
     @FXML private TextField txtEstoqueMinimo;
     @FXML private ChoiceBox<String> txtTipoProduto;
@@ -54,8 +55,15 @@ public class EdicaoProdutosController implements Initializable {
         txtTipoProduto.setValue(produtoOriginal.getTipoProduto());
         txtUnidadeDeMedida.setValue(produtoOriginal.getUnidadeProduto());
 
+        txtCodigoMxm.textProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null && newVal.length() > 30) {
+                txtCodigoMxm.setText(oldVal);
+            }
+        });
+
         ProductStorageDAO.DetalhesInsumo d = dao.buscarDetalhesInsumo(produtoOriginal.getIdInsumo());
         if (d != null) {
+            txtCodigoMxm.setText(d.codigoMxm != null ? d.codigoMxm : "");
             txtQtdAtual.setText(String.valueOf(d.quantidade));
             txtEstoqueMinimo.setText(String.valueOf(d.estoqueMinimo));
             txtLote.setText(d.lote != null ? d.lote : "");
@@ -77,6 +85,7 @@ public class EdicaoProdutosController implements Initializable {
         }
 
         String nome = txtNomeProduto.getText();
+        String codigoMxm = txtCodigoMxm.getText();
         String categoria = txtTipoProduto.getValue();
         String unidadeMedida = txtUnidadeDeMedida.getValue();
         String unidade = cbUnidade.getValue();
@@ -105,7 +114,7 @@ public class EdicaoProdutosController implements Initializable {
             return;
         }
 
-        boolean sucesso = dao.atualizarProduto(produtoOriginal.getIdProduto(), produtoOriginal.getIdInsumo(), nome, categoria, quantidade,
+        boolean sucesso = dao.atualizarProduto(produtoOriginal.getIdProduto(), produtoOriginal.getIdInsumo(), nome, codigoMxm, categoria, quantidade,
                 estoqueMinimo, unidadeMedida, lote, validade, unidade);
 
         if (sucesso) {

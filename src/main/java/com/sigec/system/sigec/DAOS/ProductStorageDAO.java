@@ -350,6 +350,13 @@ public class ProductStorageDAO {
     public boolean atualizarProduto(int idProduto, int idInsumo, String nome, String nomeCategoria, double quantidade,
                                     double estoqueMinimo, String unidadeMedida, String lote,
                                     LocalDate dataValidade, String nomeUnidade) {
+        return atualizarProduto(idProduto, idInsumo, nome, null, nomeCategoria, quantidade,
+                estoqueMinimo, unidadeMedida, lote, dataValidade, nomeUnidade);
+    }
+
+    public boolean atualizarProduto(int idProduto, int idInsumo, String nome, String codigoMxm, String nomeCategoria,
+                                    double quantidade, double estoqueMinimo, String unidadeMedida, String lote,
+                                    LocalDate dataValidade, String nomeUnidade) {
         Connection conn = null;
         try {
             conn = ConfigDataBase.getConnection();
@@ -357,13 +364,19 @@ public class ProductStorageDAO {
 
             int idCategoria = obterOuCriarCategoria(conn, nomeCategoria);
             int idUnidade = obterIdUnidade(conn, nomeUnidade);
+            String codigoMxmLimpo = (codigoMxm == null || codigoMxm.isBlank()) ? null : codigoMxm.trim();
 
-            String sqlProduto = "UPDATE produto SET nome_produto = ?, unidade_m = ?, id_categoria = ? WHERE id_produto = ?";
+            String sqlProduto = "UPDATE produto SET nome_produto = ?, codigo_mxm = ?, unidade_m = ?, id_categoria = ? WHERE id_produto = ?";
             try (PreparedStatement stmt = conn.prepareStatement(sqlProduto)) {
                 stmt.setString(1, nome.trim());
-                stmt.setString(2, unidadeMedida);
-                stmt.setInt(3, idCategoria);
-                stmt.setInt(4, idProduto);
+                if (codigoMxmLimpo != null) {
+                    stmt.setString(2, codigoMxmLimpo);
+                } else {
+                    stmt.setNull(2, java.sql.Types.VARCHAR);
+                }
+                stmt.setString(3, unidadeMedida);
+                stmt.setInt(4, idCategoria);
+                stmt.setInt(5, idProduto);
                 if (stmt.executeUpdate() == 0) throw new Exception("Produto não encontrado.");
             }
 
@@ -422,6 +435,7 @@ public class ProductStorageDAO {
     }
 
     public static class DetalhesInsumo {
+        public String codigoMxm;
         public double estoqueMinimo;
         public String lote;
         public LocalDate dataValidade;
@@ -430,8 +444,10 @@ public class ProductStorageDAO {
     }
 
     public DetalhesInsumo buscarDetalhesInsumo(int idInsumo) {
-        String sql = "SELECT i.quantidade, i.quantidade_minima, i.lote, i.data_validade, u.nome_unidade " +
-                "FROM insumo i LEFT JOIN unidade u ON i.id_unidade = u.id_unidade " +
+        String sql = "SELECT p.codigo_mxm, i.quantidade, i.quantidade_minima, i.lote, i.data_validade, u.nome_unidade " +
+                "FROM insumo i " +
+                "LEFT JOIN produto p ON i.id_produto = p.id_produto " +
+                "LEFT JOIN unidade u ON i.id_unidade = u.id_unidade " +
                 "WHERE i.id_insumo = ? AND i.cancelado = 'N' ";
         try (Connection conn = ConfigDataBase.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -439,6 +455,7 @@ public class ProductStorageDAO {
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     DetalhesInsumo d = new DetalhesInsumo();
+                    d.codigoMxm = rs.getString("codigo_mxm");
                     d.estoqueMinimo = rs.getDouble("quantidade_minima");
                     d.lote = rs.getString("lote");
                     java.sql.Date data = rs.getDate("data_validade");
