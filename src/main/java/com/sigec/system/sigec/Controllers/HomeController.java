@@ -403,6 +403,16 @@ public class HomeController implements Initializable {
             exibirErroNavegacao("Cadastro de Turma", e);
         }
     }
+
+    @FXML
+    public void onClickCadastroFicha(ActionEvent event) {
+        try {
+            MainApplication.trocadorDeTelas("cadastroFicha.fxml");
+        } catch (IOException e) {
+            exibirErroNavegacao("Cadastro de Ficha", e);
+        }
+    }
+
     @FXML
     public void onClickGerenciarContas(ActionEvent event) {
         try {

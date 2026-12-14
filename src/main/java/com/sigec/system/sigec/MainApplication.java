@@ -43,7 +43,7 @@ public class MainApplication extends Application {
         });
 
         // Carrega a primeira tela
-        trocadorDeTelas("login.fxml");
+        trocadorDeTelas("Login.fxml");
 
         primaryStage.setTitle("Sistema de Gestão de Estoque da Cozinha");
         stage.getIcons().add(

@@ -439,7 +439,7 @@ public class HistoricoController {
     // Navegação (mantida como estava nesta tela)
     // ==================================================================
     @FXML public void onClickHome(ActionEvent event) {
-        try { MainApplication.trocadorDeTelas("home.fxml"); } catch (IOException e) { mostrarErro("Erro ao navegar.", e); }
+        try { MainApplication.trocadorDeTelas("homeTest.fxml"); } catch (IOException e) { mostrarErro("Erro ao navegar.", e); }
     }
     @FXML protected void botaoCalendarioAction(ActionEvent event) {
         try { MainApplication.trocadorDeTelas("calendario.fxml"); } catch (IOException e) { System.err.println(e.getMessage()); }
