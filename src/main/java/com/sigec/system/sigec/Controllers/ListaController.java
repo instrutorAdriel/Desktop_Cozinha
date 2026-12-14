@@ -319,7 +319,7 @@ public class ListaController implements Initializable {
     @FXML
     public void onClickHome(ActionEvent event) {
         try {
-            MainApplication.trocadorDeTelas("home.fxml");
+            MainApplication.trocadorDeTelas("homeTest.fxml");
         } catch (IOException e) {
             exibirAlerta(Alert.AlertType.ERROR, "Erro", "Erro ao navegar para a tela inicial: " + e.getMessage());
         }

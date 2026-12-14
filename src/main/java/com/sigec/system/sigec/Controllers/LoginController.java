@@ -32,6 +32,7 @@ import javafx.concurrent.Task;
 
 import java.io.IOException;
 import java.sql.SQLException;
+
 public class LoginController {
 
     @FXML private TextField txtemail;
@@ -187,6 +188,7 @@ public class LoginController {
 
         new Thread(loginTask).start();
     }
+
     private void transicaoParaHome() throws IOException {
         try {
             if (rootPane == null || animatedBackground == null || loginForm == null) {
@@ -255,6 +257,7 @@ public class LoginController {
                 homeController.iniciarAnimacaoLogos();
             }
             ScreenTransitionManager.setCurrentFxml("homeTest.fxml");
+            ScreenTransitionManager.sincronizarBotaoAtivo(homeRoot, "homeTest.fxml");
         } catch (Exception ex) {
             ex.printStackTrace();
             if (MainApplication.getRootContainer() != null) {
@@ -262,6 +265,7 @@ public class LoginController {
                 MainApplication.getRootContainer().setDisable(false);
             }
             ScreenTransitionManager.setCurrentFxml("homeTest.fxml");
+            ScreenTransitionManager.sincronizarBotaoAtivo(homeRoot, "homeTest.fxml");
         }
     }
 
