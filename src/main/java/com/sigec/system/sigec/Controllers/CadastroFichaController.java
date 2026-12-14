@@ -41,7 +41,7 @@ public class CadastroFichaController {
 
     @FXML private ChoiceBox<Opcao> cursoSelect;
     @FXML private ChoiceBox<String> situacaoSelect;
-    @FXML private ComboBox<String> categoriaSelect;
+    @FXML private ChoiceBox<String> categoriaSelect;
     @FXML private TextField txtNomeFicha, txtQuantidade, txtPesquisaItem;
     @FXML private TextArea txtModoPreparo;
 
@@ -64,9 +64,7 @@ public class CadastroFichaController {
         situacaoSelect.setItems(FXCollections.observableArrayList("Ativo", "Inativo"));
         situacaoSelect.setValue("Ativo");
 
-        // Categoria: limita a 50 caracteres (varchar(50))
-        categoriaSelect.getEditor().setTextFormatter(new TextFormatter<String>(c ->
-                c.getControlNewText().length() <= 50 ? c : null));
+
 
         // Tipo (segmentado)
         ToggleGroup grupo = new ToggleGroup();
@@ -76,6 +74,7 @@ public class CadastroFichaController {
             if (novo == null) { antigo.setSelected(true); return; }
             trocarTipo();
         });
+
 
         // Pesquisa
         listaItens.setItems(filtrados);
@@ -215,8 +214,7 @@ public class CadastroFichaController {
     @FXML
     void onCadastrarFicha(ActionEvent e) {
         String nome = txtNomeFicha.getText() != null ? txtNomeFicha.getText().trim() : "";
-        String textoCategoria = categoriaSelect.getEditor().getText();
-        String categoria = textoCategoria != null ? textoCategoria.trim() : "";
+        String categoria = categoriaSelect.getValue() != null ? categoriaSelect.getValue().trim() : "";
         Opcao curso = cursoSelect.getValue();
 
         if (nome.isEmpty() || curso == null || categoria.isEmpty()) {
@@ -262,7 +260,6 @@ public class CadastroFichaController {
         txtModoPreparo.clear();
         cursoSelect.setValue(null);
         categoriaSelect.setValue(null);
-        categoriaSelect.getEditor().clear();
         situacaoSelect.setValue("Ativo");
         tglInsumo.setSelected(true);
         trocarTipo();
